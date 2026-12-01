@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ajaza · Leave Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+html{--card2:var(--card2);--pri-text:#0d5c63;--zoom:1}
+:root{
+  --bg:#f5f2ea;--card:#fff;--ink:#16252d;--ink2:#34444d;--mute:#6b7880;--line:#e6e0d2;--line2:#f0ebe0;
+  --pri:#0d5c63;--pri2:#094a50;--pri-soft:#e3efee;--acc:#c08a2b;--acc-soft:#f7ecd6;
+  --ok:#1c7c54;--ok-soft:#e2f3e9;--warn:#9a6200;--warn-soft:#fcf0d6;--bad:#b42318;--bad-soft:#fde7e5;--info:#1f5fbf;--info-soft:#e7eefb;
+  --r:14px;--sh:0 1px 2px rgba(22,37,45,.05),0 6px 20px rgba(22,37,45,.06);
+  --font:'Plus Jakarta Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{--top:rgba(245,242,234,.92)}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--pri-text)}
+h1,h2,h3{margin:0;line-height:1.2;letter-spacing:-.01em}
+h1{font-size:28px;font-weight:800}h2{font-size:19px;font-weight:700}h3{font-size:15px;font-weight:700}
+.hidden{display:none!important}
+.mono{font-family:var(--mono);font-size:12.5px;letter-spacing:-.02em}
+.muted{color:var(--mute)} .fine{font-size:12.5px;color:var(--mute)}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- buttons & inputs ---------- */
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);padding:9px 15px;border-radius:10px;cursor:pointer;font-weight:600;font-size:14px;transition:.15s;white-space:nowrap}
+.btn:hover{border-color:#cfc6b3;background:var(--card2)}
+.btn.primary{background:var(--pri);border-color:var(--pri);color:#fff}.btn.primary:hover{background:var(--pri2)}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}.btn.ok:hover{filter:brightness(.93)}
+.btn.bad{background:var(--card);border-color:#efc3bf;color:var(--bad)}.btn.bad:hover{background:var(--bad-soft)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--ink2)}.btn.ghost:hover{background:rgba(0,0,0,.04)}
+.btn.sm{padding:6px 11px;font-size:13px;border-radius:8px}
+.btn.big{padding:13px 20px;font-size:15px;width:100%;justify-content:center}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+label{display:block;font-weight:600;font-size:13.5px;color:var(--ink2);margin:14px 0 6px}
+input[type=text],input[type=password],input[type=date],input[type=search],select,textarea{width:100%;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;outline:none;transition:.15s}
+input:focus,select:focus,textarea:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(13,92,99,.14)}
+textarea{resize:vertical;min-height:84px}
+
+/* ---------- layout ---------- */
+.top{position:sticky;top:0;z-index:20;background:var(--top);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1180px;margin:auto;display:flex;align-items:center;gap:16px;padding:12px 20px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+.brand small{display:block;font-weight:500;font-size:12px;color:var(--mute);margin-top:-2px}
+.top .spacer{flex:1}
+.ai-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:5px 10px;border-radius:99px;background:var(--pri-soft);color:var(--pri-text)}
+.ai-pill.off{background:var(--line2);color:var(--mute)}
+.user-chip{display:flex;align-items:center;gap:10px}
+.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--acc-soft);color:#7a5413;flex:none}
+.user-chip .who{line-height:1.2;font-size:13.5px;font-weight:700}.user-chip .who span{display:block;font-weight:500;font-size:12px;color:var(--mute)}
+nav.tabs{max-width:1180px;margin:auto;display:flex;gap:4px;padding:0 14px 10px;overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{display:inline-flex;align-items:center;gap:7px;border:0;background:transparent;padding:8px 13px;border-radius:9px;font-weight:600;font-size:14px;color:var(--ink2);cursor:pointer;white-space:nowrap}
+nav.tabs button:hover{background:rgba(0,0,0,.04)}
+nav.tabs button.on{background:var(--pri);color:#fff}
+nav.tabs .badge{background:var(--acc);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;font-weight:700}
+nav.tabs button.on .badge{background:#fff;color:var(--pri)}
+main{max-width:1180px;margin:auto;padding:22px 20px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:20px}
+.card + .card{margin-top:18px}
+.grid > .card + .card{margin-top:0}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+.form-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}
+.sticky{position:sticky;top:120px}
+.preview-bar{background:#16252d;color:#e9e4d8;font-size:13px}
+.preview-bar .in{max-width:1180px;margin:auto;padding:7px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.preview-bar b{color:#f2c46d}.preview-bar button{background:transparent;border:1px solid #3d4f58;color:#e9e4d8;border-radius:7px;padding:3px 10px;cursor:pointer;font-size:12.5px}
+
+/* ---------- home ---------- */
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+.eyebrow{font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+.hero p{margin:6px 0 0;color:var(--mute)}
+.callout{display:flex;align-items:center;gap:14px;background:var(--acc-soft);border:1px solid #ecd9b2;border-radius:var(--r);padding:14px 18px;margin-bottom:18px}
+.callout .t{flex:1;font-weight:600}
+.bal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-bottom:18px}
+.bal{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--sh);position:relative;overflow:hidden}
+.bal:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--c)}
+.bal .lbl{font-size:13px;font-weight:600;color:var(--ink2)}
+.bal .num{font-size:34px;font-weight:800;letter-spacing:-.03em;margin:4px 0 2px}.bal .num span{font-size:14px;font-weight:600;color:var(--mute);margin-left:4px;letter-spacing:0}
+.bar{height:6px;border-radius:9px;background:var(--line2);display:flex;overflow:hidden;margin:8px 0 6px}
+.bar i{display:block;height:100%}.bar .u{background:var(--c,var(--pri))}.bar .p{background:repeating-linear-gradient(45deg,var(--c,var(--acc)) 0 3px,transparent 3px 6px);opacity:.6}
+.bal .meta{font-size:12px;color:var(--mute)}
+.bal.featured .num{font-size:42px}
+.list{display:flex;flex-direction:column}
+.li{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line2)}
+.li:first-child{border-top:0}
+.li .grow{flex:1;min-width:0}
+.li .t{font-weight:600}.li .s{font-size:13px;color:var(--mute)}
+.date-tile{width:46px;text-align:center;border:1px solid var(--line);border-radius:10px;padding:4px 0;flex:none;background:var(--card2)}
+.date-tile b{display:block;font-size:17px;line-height:1.1}.date-tile span{font-size:11px;font-weight:700;color:var(--acc);text-transform:uppercase}
+.empty{text-align:center;color:var(--mute);padding:26px 10px}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+
+/* ---------- pills ---------- */
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.pill.Pending{background:var(--warn-soft);color:var(--warn)}.pill.Approved{background:var(--ok-soft);color:var(--ok)}
+.pill.Rejected{background:var(--bad-soft);color:var(--bad)}.pill.Cancelled{background:var(--line2);color:var(--mute)}
+.tpill{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600}
+.tpill:before{content:"";width:9px;height:9px;border-radius:3px;background:var(--c)}
+.risk{font-size:12px;font-weight:800;padding:3px 9px;border-radius:7px;letter-spacing:.02em}
+.risk.Low{background:var(--ok-soft);color:var(--ok)}.risk.Medium{background:var(--warn-soft);color:var(--warn)}.risk.High{background:var(--bad-soft);color:var(--bad)}
+.src{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--line2);color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}
+.src.Gemini{background:linear-gradient(90deg,#e7eefb,#efe7fb);color:#4b3fb5}
+
+/* ---------- smart check ---------- */
+.check-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.spark{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;flex:none}
+.spark svg{width:16px;height:16px}
+.state{margin-left:auto;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px}
+.state.ok{background:var(--ok-soft);color:var(--ok)}.state.bad{background:var(--bad-soft);color:var(--bad)}.state.warn{background:var(--warn-soft);color:var(--warn)}.state.idle{background:var(--line2);color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--card2);border:1px solid var(--line2);border-radius:11px;padding:10px 12px}
+.stat b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em}.stat span{font-size:12px;color:var(--mute)}
+.stat.neg b{color:var(--bad)}
+.msgs{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-direction:column;gap:8px}
+.msgs li{display:flex;gap:9px;padding:10px 12px;border-radius:10px;font-size:13.5px;line-height:1.45}
+.msgs li svg{margin-top:1px}
+.msgs .e{background:var(--bad-soft);color:var(--bad-ink)}.msgs .w{background:var(--warn-soft);color:var(--warn-ink)}.msgs .t{background:var(--info-soft);color:var(--info-ink)}.msgs .k{background:var(--ok-soft);color:var(--ok-ink)}
+.shimmer{height:12px;border-radius:6px;background:linear-gradient(90deg,#efe9dc,#f8f5ee,#efe9dc);background-size:200% 100%;animation:sh 1.2s infinite;margin:10px 0}
+@keyframes sh{to{background-position:-200% 0}}
+.type-hint{font-size:13px;color:var(--mute);background:var(--card2);border:1px dashed var(--line);border-radius:10px;padding:9px 12px;margin-top:8px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.count{float:right;font-weight:500;color:var(--mute);font-size:12px}
+
+/* ---------- success / timeline ---------- */
+.success{max-width:720px;margin:auto}
+.bigok{width:58px;height:58px;border-radius:50%;background:var(--ok-soft);color:var(--ok);display:grid;place-items:center;margin-bottom:12px}
+.bigok svg{width:30px;height:30px;stroke-width:2.6}
+.timeline{list-style:none;margin:12px 0 0;padding:0}
+.timeline li{position:relative;padding:0 0 14px 34px;font-size:14px}
+.timeline li:before{content:"";position:absolute;left:11px;top:22px;bottom:0;width:2px;background:var(--line)}
+.timeline li:last-child:before{display:none}
+.timeline .dot{position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--ok-soft);color:var(--ok)}
+.timeline .dot.no{background:var(--bad-soft);color:var(--bad)}
+.timeline .dot svg{width:13px;height:13px;stroke-width:3}
+
+/* ---------- tables ---------- */
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.filters input[type=search]{width:220px;padding:8px 12px}
+.filters select{width:auto;padding:8px 10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 12px;font-size:13px;font-weight:600;cursor:pointer}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line)}
+table.t td{padding:11px 10px;border-bottom:1px solid var(--line2);vertical-align:middle}
+table.t tr.click{cursor:pointer}table.t tr.click:hover td{background:var(--card2)}
+.tbl-wrap{overflow-x:auto}
+
+/* ---------- approvals ---------- */
+.appr{padding:0;overflow:hidden}
+.appr header{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line2);flex-wrap:wrap}
+.appr header .grow{flex:1;min-width:180px}
+.age{font-size:12px;font-weight:700;color:var(--mute)}.age.old{color:var(--bad)}
+.appr-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:0}
+.appr-facts{padding:16px 20px}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;font-size:14px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:600}
+.flag{display:flex;gap:8px;font-size:13px;background:var(--warn-soft);color:var(--warn-ink);border-radius:9px;padding:8px 10px;margin-top:8px}
+.ai-box{background:linear-gradient(180deg,var(--pri-soft),var(--card2));border-left:1px solid var(--line2);padding:16px 20px}
+.ai-box .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.ai-box .rec{font-size:14px;margin:6px 0 8px}
+.ai-box ul{margin:8px 0 0;padding-left:18px;font-size:13.5px;color:var(--ink2)}
+.ai-box .disc{font-size:12px;color:var(--mute);margin-top:10px;display:flex;gap:6px;align-items:center}
+.appr footer{display:flex;gap:10px;align-items:flex-start;padding:14px 20px;border-top:1px solid var(--line2);background:var(--card2);flex-wrap:wrap}
+.appr footer textarea{flex:1;min-height:42px;height:42px;min-width:220px}
+.err-inline{color:var(--bad);font-size:13px;font-weight:600;width:100%}
+
+/* ---------- calendar ---------- */
+.cal-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.cal-head h2{min-width:170px;text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cal .dh{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;padding:8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--card2)}
+.cal .d{min-height:104px;padding:6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-size:12px;background:var(--card)}
+.cal .d.we{background:repeating-linear-gradient(-45deg,var(--card2) 0 6px,#f5f2ea 6px 12px)}
+.cal .d.out{opacity:.45}
+.cal .d.today .n{background:var(--pri);color:#fff}
+.cal .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font-weight:700}
+.cal .hol{display:block;font-size:11px;font-weight:700;color:var(--acc);margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .who{display:block;font-size:11.5px;font-weight:600;border-radius:5px;padding:2px 6px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--c);color:#fff}
+.cal .who.pend{background:var(--card);color:var(--c);border:1.5px dashed var(--c);padding:1px 5px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin-top:12px}
+
+/* ---------- reports ---------- */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--sh)}
+.kpi b{display:block;font-size:28px;font-weight:800;letter-spacing:-.02em}.kpi span{font-size:12.5px;color:var(--mute);font-weight:600}
+.hbar{display:grid;grid-template-columns:150px 1fr 44px;gap:10px;align-items:center;font-size:13.5px;margin:9px 0}
+.hbar .track{height:12px;background:var(--line2);border-radius:6px;overflow:hidden}.hbar .track i{display:block;height:100%;border-radius:6px;background:var(--c,var(--pri))}
+.hbar .v{text-align:right;font-weight:700}
+.vbars{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:10px}
+.vbars .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.vbars .col i{display:block;width:100%;max-width:34px;background:var(--pri);border-radius:6px 6px 2px 2px;min-height:2px}
+.vbars .col span{font-size:11px;color:var(--mute);font-weight:600}.vbars .col b{font-size:11px}
+
+/* ---------- chat ---------- */
+.chat{display:flex;flex-direction:column;height:calc(100vh - 190px);min-height:520px;padding:0;overflow:hidden}
+.chat-head{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line2)}
+.chat-log{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px;background:var(--card2)}
+.msg{max-width:78%;padding:11px 14px;border-radius:14px;font-size:14.5px;line-height:1.5;white-space:pre-wrap}
+.msg.user{align-self:flex-end;background:var(--pri);color:#fff;border-bottom-right-radius:4px}
+.msg.bot{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg .meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:9px;white-space:normal}
+.msg .cite{border:1px solid var(--line);background:var(--card2);border-radius:7px;font-size:12px;font-weight:600;padding:2px 8px;cursor:pointer}
+.msg .rate{margin-left:auto;display:flex;gap:4px}.msg .rate button{border:1px solid var(--line);background:var(--card);border-radius:7px;cursor:pointer;padding:1px 7px}
+.msg .rate button.on{background:var(--pri-soft);border-color:var(--pri)}
+.typing span{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mute);margin-right:3px;animation:b 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes b{50%{transform:translateY(-4px);opacity:.4}}
+.suggest{display:flex;gap:8px;flex-wrap:wrap}
+.suggest button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-size:13px;cursor:pointer;font-weight:600;color:var(--ink2)}
+.suggest button:hover{border-color:var(--pri);color:var(--pri)}
+.chat-in{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line2);background:var(--card)}
+.chat-in input{flex:1}
+
+.msg.bot.offline{background:var(--warn-soft);border-color:#ecd9b2;color:var(--warn-ink)}
+.steps{margin:-2px 0 8px;font-size:13px;white-space:normal}
+.steps summary{cursor:pointer;color:var(--pri);font-weight:700;list-style:none}
+.steps summary::-webkit-details-marker{display:none}
+.steps ol{margin:6px 0 0;padding-left:20px}.steps li{margin:3px 0}
+.draft{white-space:normal;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:12px 14px;margin-top:10px}
+.draft .dh{display:flex;align-items:center;gap:6px;font-weight:700;margin-bottom:8px}
+/* ---------- login ---------- */
+.login{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
+.login-art{background:radial-gradient(1200px 500px at -10% 110%,var(--pri2) 0,transparent 60%),linear-gradient(160deg,var(--pri),var(--pri2));color:#f3efe4;padding:48px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.login-art h1{font-size:46px;line-height:1.05;letter-spacing:-.03em;max-width:460px}
+.login-art p{color:#cfe2df;max-width:430px;font-size:16px}
+.feat{display:flex;gap:12px;align-items:flex-start;margin-top:16px;max-width:430px}
+.feat .ic{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.1);display:grid;place-items:center;flex:none}
+.feat b{display:block;color:#fff}
+.sun{position:absolute;right:-60px;top:80px;width:260px;height:260px;border-radius:50%;background:#f2c46d;opacity:.16}
+.login-side{display:flex;align-items:center;justify-content:center;padding:40px 24px}
+.login-card{width:100%;max-width:420px}
+.demo-acc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.demo-acc button{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:11px;padding:9px 11px;cursor:pointer;display:flex;gap:9px;align-items:center}
+.demo-acc button:hover{border-color:var(--pri)}
+.demo-acc .avatar{width:30px;height:30px;font-size:11.5px}
+.demo-acc b{display:block;font-size:13px;line-height:1.2}.demo-acc span{font-size:11.5px;color:var(--mute)}
+.role-tag{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:1px 6px;border-radius:5px;margin-left:4px}
+.role-tag.HR{background:#efe7fb;color:#5b3fb5}.role-tag.Manager{background:var(--acc-soft);color:#7a5413}.role-tag.Employee{background:var(--pri-soft);color:var(--pri)}
+.err-box{background:var(--bad-soft);color:var(--bad-ink);border-radius:10px;padding:10px 12px;font-size:13.5px;margin-top:12px}
+
+/* ---------- modal / toast ---------- */
+.modal{position:fixed;inset:0;background:rgba(22,37,45,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal .box{background:var(--card);border-radius:16px;max-width:640px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal .box.wide{max-width:780px}
+.modal .mh{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line2);position:sticky;top:0;background:var(--card);z-index:1}
+.modal .mh h2{flex:1}
+.modal .mb{padding:18px 20px}
+.pol{padding:12px 0;border-top:1px solid var(--line2)}.pol:first-child{border-top:0}
+.pol.hl{background:var(--acc-soft);margin:0 -20px;padding:12px 20px}
+#toasts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center}
+.toast{background:var(--ink);color:#fff;padding:11px 16px;border-radius:11px;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.2);animation:up .2s}
+.toast.err{background:var(--bad)}.toast.ok{background:var(--ok)}
+@keyframes up{from{transform:translateY(8px);opacity:0}}
+.spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:r .7s linear infinite;display:inline-block}
+.spin.dark{border-color:rgba(0,0,0,.15);border-top-color:var(--pri)}
+@keyframes r{to{transform:rotate(360deg)}}
+.loading{display:grid;place-items:center;min-height:60vh;color:var(--mute);gap:10px}
+
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  .form-grid,.g2,.g3,.appr-body{grid-template-columns:1fr}
+  .ai-box{border-left:0;border-top:1px solid var(--line2)}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .login{grid-template-columns:1fr}.login-art{padding:28px;min-height:auto}.login-art h1{font-size:32px}.login-art .feats{display:none}
+  .sticky{position:static}
+  .user-chip .who,.ai-pill .lbl{display:none}
+  .cal .d{min-height:74px}.cal .who{font-size:10px}
+  .hbar{grid-template-columns:100px 1fr 36px}
+  .msg{max-width:92%}
+}
+@media (max-width:560px){ h1{font-size:23px} main{padding:16px 12px 50px} .stats{grid-template-columns:repeat(3,1fr)} .row2{grid-template-columns:1fr} .demo-acc{grid-template-columns:1fr} .cal .hol{display:none} }
+
+/* ---------- settings / customisation ---------- */
+#app{zoom:var(--zoom)}
+html.dark .btn.ghost:hover,html.dark nav.tabs button:hover{background:rgba(255,255,255,.07)}
+html.dark .avatar{color:var(--acc)}
+html.dark input,html.dark select,html.dark textarea{color-scheme:dark}
+.set-sec + .set-sec{margin-top:22px}
+.set-sec h3{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.sw{display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:transparent;cursor:pointer;padding:0;font-size:12px;font-weight:600;color:var(--ink2);width:70px}
+.sw i{display:block;width:44px;height:44px;border-radius:12px;border:2px solid var(--line);box-shadow:inset 0 0 0 3px var(--card);transition:.15s}
+.sw:hover i{transform:translateY(-2px)}
+.sw.on i{border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--card),0 0 0 2px var(--pri-soft)}
+.sw.custom i{display:grid;place-items:center;overflow:hidden;position:relative;background:conic-gradient(#e11d48,#f59e0b,#84cc16,#06b6d4,#6366f1,#d946ef,#e11d48)}
+.sw.custom input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;border:0;padding:0}
+.fonts{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:10px}
+.font-opt{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;text-align:left;cursor:pointer;color:var(--ink)}
+.font-opt b{display:block;font-size:20px;font-weight:700;line-height:1.2}
+.font-opt span{font-size:12.5px;color:var(--mute)}
+.font-opt.on{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri-soft)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:10px}
+.seg button{border:0;background:var(--card);padding:8px 16px;cursor:pointer;font-weight:600;color:var(--ink2)}
+.seg button + button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--pri);color:#fff}
+.preview-demo{border:1px solid var(--line);border-radius:var(--r);background:var(--bg);padding:16px}
+.preview-demo .card{box-shadow:none}
+.set-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+@media (max-width:900px){.set-grid{grid-template-columns:1fr!important}}
+</style>
+</head>
+<body>
+<div id="app"><div class="loading"><span class="spin dark"></span>Loading Ajaza…</div></div>
+<div id="modal" class="modal hidden"></div>
+<div id="toasts"></div>
+<!--PREVIEW_INJECT-->
+<script>
+/* =====================================================================
+   Ajaza — front end. Talks to the server through one function: api().
+   In Google Apps Script it uses google.script.run; in the local preview
+   it calls the same Logic.gs code running in the browser.
+   ===================================================================== */
+var IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
+var MEM = {};
+var store = {
+  get: function (k) { try { return sessionStorage.getItem(k); } catch (e) { return MEM[k] || null; } },
+  set: function (k, v) { try { sessionStorage.setItem(k, v); } catch (e) { MEM[k] = v; } },
+  del: function (k) { try { sessionStorage.removeItem(k); } catch (e) { delete MEM[k]; } }
+};
+var S = {
+  token: store.get('ajaza_token'), info: null, boot: null, tab: 'home',
+  form: { type: 'Annual Leave', start: '', end: '', reason: '', doc: '' }, check: null, checking: false, checkSeq: 0, success: null,
+  f: { mine: { q: '', status: 'All', type: 'All' }, hist: { q: '', status: 'All' }, rep: { q: '', status: 'All', dept: 'All', type: 'All' } },
+  cal: null, calDept: 'All', chat: [], asking: false, busy: {}
+};
+
+function api(name, payload) {
+  return new Promise(function (resolve) {
+    var done = function (r) { resolve(r || { ok: false, error: 'No response from server.' }); };
+    if (IS_GAS) {
+      google.script.run.withSuccessHandler(done).withFailureHandler(function (e) { done({ ok: false, error: (e && e.message) || String(e) }); })
+        .api(name, S.token, payload || {});
+    } else {
+      setTimeout(function () {
+        try { done(window.LocalServer.call(name, S.token, JSON.parse(JSON.stringify(payload || {})))); }
+        catch (e) { done({ ok: false, error: String(e && e.message || e) }); }
+      }, 160);
+    }
+  });
+}
+
+/* ---------------- helpers ---------------- */
+var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+var DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function $(s, r) { return (r || document).querySelector(s); }
+function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function pd(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])) : null; }
+function iso(d) { return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2); }
+function addD(s, n) { var d = pd(s); d.setUTCDate(d.getUTCDate() + n); return iso(d); }
+function fd(s, withDow) { var d = pd(s); if (!d) return esc(s); return (withDow ? DOW[d.getUTCDay()] + ' ' : '') + d.getUTCDate() + ' ' + MON[d.getUTCMonth()] + (s.slice(0, 4) !== S.boot.today.slice(0, 4) ? ' ' + s.slice(0, 4) : ''); }
+function fr(s, e) { return s === e ? fd(s) : fd(s) + ' – ' + fd(e); }
+function fstamp(s) { if (!s) return ''; var d = fd(String(s).slice(0, 10)); return d + (String(s).length > 10 ? ', ' + String(s).slice(11, 16) : ''); }
+function initials(n) { return String(n || '?').split(' ').filter(Boolean).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase(); }
+function first(n) { return String(n || '').split(' ')[0]; }
+function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+function typeColor(t) { var x = (S.boot.types || []).filter(function (y) { return y.type === t; })[0]; return x ? x.color : '#888'; }
+function tpill(t) { return '<span class="tpill" style="--c:' + typeColor(t) + '">' + esc(t) + '</span>'; }
+function spill(s) { return '<span class="pill ' + esc(s) + '">' + esc(s) + '</span>'; }
+function avatar(n, bg) { return '<span class="avatar"' + (bg ? ' style="background:' + bg + '"' : '') + '>' + esc(initials(n)) + '</span>'; }
+function isMgr() { return S.boot && (S.boot.me.role === 'Manager' || S.boot.me.role === 'HR'); }
+function isHR() { return S.boot && S.boot.me.role === 'HR'; }
+function toast(msg, kind) { var t = document.createElement('div'); t.className = 'toast ' + (kind || ''); t.textContent = msg; $('#toasts').appendChild(t); setTimeout(function () { t.remove(); }, 3600); }
+function textToHtml(t) {
+  var lines = esc(t).split('\n'), out = '', inList = false;
+  lines.forEach(function (l) {
+    if (/^\s*[-•]\s+/.test(l)) { if (!inList) { out += '<ul style="margin:4px 0;padding-left:18px">'; inList = true; } out += '<li>' + l.replace(/^\s*[-•]\s+/, '') + '</li>'; }
+    else { if (inList) { out += '</ul>'; inList = false; } out += l + '\n'; }
+  });
+  if (inList) out += '</ul>';
+  return out.replace(/\n+$/, '').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+}
+
+/* ---------------- icons ---------------- */
+var IP = {
+  home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  inbox: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+  cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  chart: '<path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/>',
+  mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+  out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  spark: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 17l.7 1.8 1.8.7-1.8.7L19 22l-.7-1.8-1.8-.7 1.8-.7z"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+  alert: '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
+  stop: '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/>',
+  bulb: '<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>',
+  refresh: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+  dl: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/>',
+  send: '<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',
+  left: '<path d="m15 18-6-6 6-6"/>', right: '<path d="m9 18 6-6-6-6"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>'
+};
+function ic(n, extra) { return '<svg class="i" viewBox="0 0 24 24"' + (extra ? ' style="' + extra + '"' : '') + '>' + (IP[n] || '') + '</svg>'; }
+var LOGO = '<svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" style="fill:var(--pri)"/><circle cx="16" cy="19" r="7.5" fill="#f2c46d"/><rect x="4" y="19" width="24" height="9" style="fill:var(--pri)"/><path d="M7 21.5h18M10 25h12" stroke="#f3efe4" stroke-width="2" stroke-linecap="round"/></svg>';
+
+/* ---------------- appearance settings (colours, background, font) ---------------- */
+var THEME_DEFAULT = { pri: '#0d5c63', acc: '#c08a2b', bg: '#f5f2ea', font: 'jakarta', size: 'normal' };
+var THEME_OPTS = {
+  pri: [['Teal', '#0d5c63'], ['Ocean', '#1d4ed8'], ['Royal', '#6d28d9'], ['Rose', '#be185d'], ['Forest', '#166534'], ['Sunset', '#c2410c'], ['Crimson', '#b91c1c'], ['Charcoal', '#334155']],
+  acc: [['Gold', '#c08a2b'], ['Coral', '#e4572e'], ['Sky', '#0ea5e9'], ['Lime', '#65a30d'], ['Pink', '#db2777'], ['Violet', '#8b5cf6']],
+  bg: [['Cream', '#f5f2ea'], ['White', '#ffffff'], ['Cool grey', '#eef1f4'], ['Mint', '#e8f4ef'], ['Lavender', '#f1eefa'], ['Peach', '#fbeee6'], ['Night', '#11191e'], ['Midnight', '#0f172a']]
+};
+var FONTS = {
+  jakarta: { name: 'Plus Jakarta Sans', note: 'Default, modern', css: "'Plus Jakarta Sans'", g: 'Plus+Jakarta+Sans:wght@400;500;600;700;800' },
+  inter: { name: 'Inter', note: 'Clean and compact', css: "'Inter'", g: 'Inter:wght@400;500;600;700;800' },
+  poppins: { name: 'Poppins', note: 'Round and friendly', css: "'Poppins'", g: 'Poppins:wght@400;500;600;700;800' },
+  nunito: { name: 'Nunito', note: 'Soft and easy to read', css: "'Nunito'", g: 'Nunito:wght@400;500;600;700;800' },
+  cairo: { name: 'Cairo', note: 'Works with Arabic too', css: "'Cairo'", g: 'Cairo:wght@400;500;600;700;800' },
+  merri: { name: 'Merriweather', note: 'Classic serif', css: "'Merriweather',Georgia", g: 'Merriweather:wght@400;700;900' },
+  system: { name: 'System font', note: 'Your device default', css: 'system-ui', g: '' }
+};
+var SIZES = [['small', 'Small', 0.92], ['normal', 'Normal', 1], ['large', 'Large', 1.1]];
+
+function loadTheme() {
+  var t = {};
+  try { t = JSON.parse(localStorage.getItem('ajaza_theme') || '{}') || {}; } catch (e) { t = {}; }
+  var out = {};
+  Object.keys(THEME_DEFAULT).forEach(function (k) { out[k] = t[k] || THEME_DEFAULT[k]; });
+  if (!/^#[0-9a-f]{6}$/i.test(out.pri)) out.pri = THEME_DEFAULT.pri;
+  if (!/^#[0-9a-f]{6}$/i.test(out.acc)) out.acc = THEME_DEFAULT.acc;
+  if (!/^#[0-9a-f]{6}$/i.test(out.bg)) out.bg = THEME_DEFAULT.bg;
+  if (!FONTS[out.font]) out.font = THEME_DEFAULT.font;
+  return out;
+}
+function saveTheme(t) { try { localStorage.setItem('ajaza_theme', JSON.stringify(t)); } catch (e) {} }
+function hexRgb(h) { h = h.replace('#', ''); return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)]; }
+function rgbHex(c) { return '#' + c.map(function (v) { v = Math.max(0, Math.min(255, Math.round(v))); return (v < 16 ? '0' : '') + v.toString(16); }).join(''); }
+function mix(a, b, t) { var x = hexRgb(a), y = hexRgb(b); return rgbHex([0, 1, 2].map(function (i) { return x[i] + (y[i] - x[i]) * t; })); }
+function lum(h) { var c = hexRgb(h); return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255; }
+
+function applyTheme(t) {
+  S.theme = t;
+  var root = document.documentElement, dark = lum(t.bg) < 0.35, v = {};
+  var card = dark ? mix(t.bg, '#ffffff', 0.07) : '#ffffff';
+  v['--bg'] = t.bg; v['--card'] = card;
+  v['--card2'] = dark ? mix(t.bg, '#ffffff', 0.04) : mix(t.bg, '#ffffff', 0.55);
+  v['--line'] = dark ? mix(t.bg, '#ffffff', 0.16) : mix(t.bg, '#5c4a1e', 0.08);
+  v['--line2'] = dark ? mix(t.bg, '#ffffff', 0.10) : mix(t.bg, '#ffffff', 0.35);
+  v['--ink'] = dark ? '#eef2f4' : '#16252d'; v['--ink2'] = dark ? '#c9d3d8' : '#34444d'; v['--mute'] = dark ? '#93a1a9' : '#6b7880';
+  v['--top'] = 'rgba(' + hexRgb(t.bg).join(',') + ',.92)';
+  v['--pri'] = t.pri; v['--pri2'] = mix(t.pri, '#000000', 0.2);
+  v['--pri-soft'] = mix(t.pri, card, dark ? 0.78 : 0.88);
+  v['--pri-text'] = dark ? mix(t.pri, '#ffffff', 0.5) : t.pri;
+  v['--acc'] = t.acc; v['--acc-soft'] = mix(t.acc, card, dark ? 0.75 : 0.85);
+  [['ok', '#1c7c54', '#14532d'], ['warn', '#9a6200', '#6b4500'], ['bad', '#b42318', '#7f1d1d'], ['info', '#1f5fbf', '#173f7a']].forEach(function (p) {
+    v['--' + p[0]] = dark ? mix(p[1], '#ffffff', 0.4) : p[1];
+    v['--' + p[0] + '-soft'] = mix(p[1], card, dark ? 0.78 : 0.88);
+    v['--' + p[0] + '-ink'] = dark ? mix(p[1], '#ffffff', 0.62) : p[2];
+  });
+  var f = FONTS[t.font];
+  if (f.g && !document.getElementById('font-' + t.font)) {
+    var l = document.createElement('link'); l.id = 'font-' + t.font; l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=' + f.g + '&display=swap'; document.head.appendChild(l);
+  }
+  v['--font'] = f.css + ",ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif";
+  v['--zoom'] = (SIZES.filter(function (z) { return z[0] === t.size; })[0] || SIZES[1])[2];
+  Object.keys(v).forEach(function (k) { root.style.setProperty(k, v[k]); });
+  root.classList.toggle('dark', dark);
+}
+function setTheme(k, val) {
+  var t = {}; Object.keys(S.theme).forEach(function (x) { t[x] = S.theme[x]; });
+  t[k] = val; applyTheme(t); saveTheme(t);
+  if (S.tab === 'settings') renderTab();
+}
+
+function vSettings() {
+  var t = S.theme || loadTheme();
+  function sw(k) {
+    var list = THEME_OPTS[k], known = list.some(function (o) { return o[1].toLowerCase() === t[k].toLowerCase(); });
+    return '<div class="swatches">' + list.map(function (o) {
+      return '<button class="sw ' + (o[1].toLowerCase() === t[k].toLowerCase() ? 'on' : '') + '" data-act="theme" data-k="' + k + '" data-v="' + o[1] + '" title="' + o[0] + '"><i style="background:' + o[1] + '"></i>' + o[0] + '</button>';
+    }).join('') +
+    '<label class="sw custom ' + (known ? '' : 'on') + '" title="Pick any colour" style="margin:0"><i' + (known ? '' : ' style="background:' + t[k] + '"') + '><input type="color" data-theme="' + k + '" value="' + t[k] + '" aria-label="Custom colour"></i>Custom</label></div>';
+  }
+  var fonts = '<div class="fonts">' + Object.keys(FONTS).map(function (id) {
+    var f = FONTS[id];
+    if (f.g && !document.getElementById('font-' + id)) { var l = document.createElement('link'); l.id = 'font-' + id; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + f.g + '&display=swap'; document.head.appendChild(l); }
+    return '<button class="font-opt ' + (t.font === id ? 'on' : '') + '" data-act="theme" data-k="font" data-v="' + id + '" style="font-family:' + f.css + ',system-ui,sans-serif"><b>Aa Ajaza</b><span>' + f.name + ' · ' + f.note + '</span></button>';
+  }).join('') + '</div>';
+  var sizes = '<div class="seg">' + SIZES.map(function (z) { return '<button class="' + (t.size === z[0] ? 'on' : '') + '" data-act="theme" data-k="size" data-v="' + z[0] + '">' + z[1] + '</button>'; }).join('') + '</div>';
+  var demo = '<div class="preview-demo"><div class="card"><div class="card-head"><h3>Annual Leave</h3><span class="pill Approved">Approved</span></div>' +
+    '<p class="muted" style="margin:0 0 12px">1 – 7 Dec · 3 working days · <a href="#" data-act="noop">View policy</a></p>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary sm" data-act="noop">Primary button</button><button class="btn sm" data-act="noop">Normal button</button><span class="badge" style="background:var(--acc);color:#fff;border-radius:99px;font-size:12px;padding:3px 9px;font-weight:700">Accent</span></div></div></div>';
+  return '<div class="grid set-grid" style="grid-template-columns:1.5fr 1fr;align-items:start">' +
+    '<div class="card"><div class="card-head"><div><h2>Appearance</h2><p class="muted" style="margin:4px 0 0">Make Ajaza look the way you like. Changes apply straight away and are saved on this device.</p></div></div>' +
+      '<div class="set-sec"><h3>' + ic('spark') + 'Interface colour</h3><p class="fine" style="margin:0">Buttons, tabs, links and highlights</p>' + sw('pri') + '</div>' +
+      '<div class="set-sec"><h3>' + ic('spark') + 'Accent colour</h3><p class="fine" style="margin:0">Badges and small highlights</p>' + sw('acc') + '</div>' +
+      '<div class="set-sec"><h3>' + ic('home') + 'Background</h3><p class="fine" style="margin:0">Night and Midnight switch to a dark mode</p>' + sw('bg') + '</div>' +
+      '<div class="set-sec"><h3>' + ic('list') + 'Font</h3>' + fonts + '</div>' +
+      '<div class="set-sec"><h3>' + ic('list') + 'Text size</h3>' + sizes + '</div>' +
+      '<div class="set-actions"><button class="btn" data-act="themeReset">' + ic('out', 'transform:scaleX(-1)') + 'Reset to default</button></div>' +
+    '</div>' +
+    '<div class="card" style="position:sticky;top:130px"><h3 style="margin-bottom:12px">Preview</h3>' + demo + '<p class="fine" style="margin:12px 0 0">Tip: pick a dark background with a bright interface colour for the best contrast.</p></div>' +
+  '</div>';
+}
+
+/* ---------------- start ---------------- */
+document.addEventListener('DOMContentLoaded', start);
+function start() {
+  applyTheme(loadTheme());
+  if (S.token) loadBoot(); else showLogin();
+}
+function showLogin(err) {
+  S.boot = null;
+  api('info').then(function (r) { S.info = r.ok ? r.data : { app: 'Ajaza', company: '', demo: false, accounts: [] }; renderLogin(err); });
+}
+function loadBoot(keepTab) {
+  return api('bootstrap').then(function (r) {
+    if (!r.ok) { if (r.auth === false) { store.del('ajaza_token'); S.token = null; return showLogin(); } toast(r.error, 'err'); return; }
+    S.boot = r.data;
+    if (!S.cal) { var t = pd(S.boot.today); S.cal = { y: t.getUTCFullYear(), m: t.getUTCMonth() }; }
+    render();
+  });
+}
+
+/* ---------------- login ---------------- */
+function renderLogin(err) {
+  var i = S.info;
+  var acc = (i.accounts || []);
+  var order = { HR: 0, Manager: 1, Employee: 2 };
+  acc.sort(function (a, b) { return order[a.role] - order[b.role]; });
+  $('#app').innerHTML =
+    '<div class="login"><section class="login-art"><div class="sun"></div>' +
+    '<div class="brand" style="color:#fff">' + LOGO + '<div>' + esc(i.app) + '<small style="color:#a9cfca">' + esc(i.company) + '</small></div></div>' +
+    '<div><h1>Leave requests, sorted in minutes.</h1><p>Request leave, get instant policy checks and let your manager decide with one tap, with AI help along the way.</p>' +
+    '<div class="feats">' +
+    '<div class="feat"><span class="ic">' + ic('check') + '</span><div><b>Smart checks</b>Working days, balance, notice and team coverage are checked as you type.</div></div>' +
+    '<div class="feat"><span class="ic">' + ic('spark') + '</span><div><b>AI review for managers</b>Gemini summarises each request. A person always makes the decision.</div></div>' +
+    '<div class="feat"><span class="ic">' + ic('mail') + '</span><div><b>Automatic notifications</b>Approval requests, decisions and reminders are emailed automatically.</div></div>' +
+    '</div></div><div class="fine" style="color:#9fc3be">' + (IS_GAS ? 'Google Sheets · Apps Script · Gemini' : 'Local preview · data stays in this browser') + '</div></section>' +
+    '<section class="login-side"><form class="login-card" id="login-form" autocomplete="off">' +
+    '<h2 style="font-size:24px">Sign in</h2><p class="muted" style="margin:4px 0 6px">Use your employee ID and PIN.</p>' +
+    '<label for="l-id">Employee ID or email</label><input type="text" id="l-id" placeholder="e.g. E03" autocapitalize="characters">' +
+    '<label for="l-pin">PIN</label><input type="password" id="l-pin" inputmode="numeric" placeholder="••••" maxlength="8">' +
+    (err ? '<div class="err-box">' + esc(err) + '</div>' : '') +
+    '<button class="btn primary big" style="margin-top:16px" id="l-btn" type="submit">Sign in</button>' +
+    (i.demo && acc.length ? '<p class="fine" style="margin:22px 0 0"><b style="color:var(--ink)">Demo accounts</b> · tap one to fill in the form (PIN <span class="mono">1234</span>)</p><div class="demo-acc">' +
+      acc.map(function (a) { return '<button type="button" data-act="demo" data-id="' + esc(a.id) + '">' + avatar(a.name) + '<div><b>' + esc(a.name) + '<span class="role-tag ' + a.role + '">' + a.role + '</span></b><span>' + esc(a.id) + ' · ' + esc(a.title) + '</span></div></button>'; }).join('') + '</div>' : '') +
+    '</form></section></div>';
+  $('#login-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var b = $('#l-btn'); b.disabled = true; b.innerHTML = '<span class="spin"></span> Signing in…';
+    api('login', { id: $('#l-id').value, pin: $('#l-pin').value }).then(function (r) {
+      if (!r.ok) return renderLogin(r.error);
+      S.token = r.data.token; store.set('ajaza_token', S.token); S.tab = 'home'; S.chat = []; S.success = null; S.cal = null;
+      loadBoot();
+    });
+  });
+  $('#l-id').focus();
+}
+
+/* ---------------- shell ---------------- */
+function tabs() {
+  var t = [['home', 'Home', 'home'], ['new', 'New request', 'plus'], ['mine', 'My requests', 'list'], ['ask', 'Ask AI', 'chat']];
+  t.push(['settings', 'Settings', 'gear']);
+  if (isMgr()) { t.push(['approvals', 'Approvals', 'inbox', S.boot.approvals.length]); t.push(['calendar', 'Team calendar', 'cal']); }
+  if (isHR()) t.push(['reports', 'Reports', 'chart']);
+  if (!IS_GAS) t.push(['outbox', 'Email outbox', 'mail', window.LocalServer.outbox().length]);
+  var st = t.filter(function (x) { return x[0] === 'settings'; })[0]; t = t.filter(function (x) { return x[0] !== 'settings'; }); t.push(st);
+  return t;
+}
+function render() {
+  var b = S.boot, me = b.me;
+  $('#app').innerHTML =
+    (!IS_GAS ? '<div class="preview-bar"><div class="in"><b>Local preview</b> Data is saved in this browser and emails go to the Email outbox tab. Deploy to Google Apps Script for the real system.<span style="flex:1"></span><button data-act="previewSettings">' + 'Preview settings</button></div></div>' : '') +
+    '<header class="top"><div class="top-in"><div class="brand">' + LOGO + '<div>' + esc(b.app.name) + '<small>' + esc(b.app.company) + '</small></div></div><div class="spacer"></div>' +
+    '<span class="ai-pill ' + (b.app.ai ? '' : 'off') + '" title="' + (b.app.ai ? 'Gemini AI is connected' : 'No Gemini key: the Leave Assistant is offline and reviews use the rule engine') + '">' + ic('spark', 'width:14px;height:14px') + '<span class="lbl">' + (b.app.ai ? 'Gemini AI on' : 'AI offline') + '</span></span>' +
+    '<div class="user-chip">' + avatar(me.name) + '<div class="who">' + esc(me.name) + '<span>' + esc(me.title) + ' · ' + esc(me.role) + '</span></div>' +
+    '<button class="btn ghost sm" data-act="logout" title="Sign out">' + ic('out') + '</button></div></div>' +
+    '<nav class="tabs">' + tabs().map(function (t) { return '<button data-act="tab" data-tab="' + t[0] + '" class="' + (S.tab === t[0] ? 'on' : '') + '">' + ic(t[2]) + t[1] + (t[3] ? ' <span class="badge">' + t[3] + '</span>' : '') + '</button>'; }).join('') + '</nav></header>' +
+    '<main id="main"></main>';
+  renderTab();
+}
+function renderTab() {
+  var m = $('#main');
+  var map = { home: vHome, 'new': vNew, mine: vMine, ask: vAsk, approvals: vApprovals, calendar: vCalendar, reports: vReports, outbox: vOutbox, settings: vSettings };
+  m.innerHTML = (map[S.tab] || vHome)();
+  if (S.tab === 'new' && !S.success) bindForm();
+  if (S.tab === 'mine') renderMineList();
+  if (S.tab === 'approvals') renderHistList();
+  if (S.tab === 'reports') renderRepList();
+  if (S.tab === 'ask') { var log = $('#chat-log'); log.scrollTop = log.scrollHeight; var q = $('#chat-q'); if (q && window.innerWidth > 900) q.focus(); }
+  window.scrollTo(0, 0);
+}
+function setTab(t) { S.tab = t; if (t !== 'new') S.success = null; render(); }
+
+/* ---------------- HOME ---------------- */
+function vHome() {
+  var b = S.boot, me = b.me, h = new Date().getHours();
+  var greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  var main = b.balances.filter(function (x) { return x.type === 'Annual Leave' || x.type === 'Sick Leave'; });
+  var other = b.balances.filter(function (x) { return main.indexOf(x) < 0; });
+  var upcoming = b.myRequests.filter(function (r) { return (r.Status === 'Approved' || r.Status === 'Pending') && r.EndDate >= b.today; })
+    .sort(function (a, c) { return a.StartDate < c.StartDate ? -1 : 1; });
+  var hols = b.holidays.filter(function (x) { return x.Date >= b.today; }).slice(0, 5);
+  var html = '<div class="hero"><div><div class="eyebrow">' + fd(b.today, true) + ' ' + b.today.slice(0, 4) + '</div><h1>' + greet + ', ' + esc(first(me.name)) + '</h1><p>' + esc(me.title) + ' · ' + esc(me.dept) + '</p></div>' +
+    '<button class="btn primary" data-act="tab" data-tab="new">' + ic('plus') + 'New leave request</button></div>';
+  if (isMgr() && b.approvals.length) html += '<div class="callout">' + ic('inbox') + '<div class="t">' + plural(b.approvals.length, 'leave request') + ' waiting for your decision</div><button class="btn sm primary" data-act="tab" data-tab="approvals">Review now</button></div>';
+  html += '<div class="bal-grid">' + main.concat(other).map(function (x, i) { return balCard(x, i < 2); }).join('') + '</div>';
+  html += '<div class="grid g2"><div class="card"><div class="card-head"><h2>Upcoming leave</h2></div>' +
+    (upcoming.length ? '<div class="list">' + upcoming.slice(0, 4).map(function (r) {
+      var d = pd(r.StartDate);
+      return '<div class="li click" data-act="detail" data-id="' + r.RequestID + '" style="cursor:pointer"><div class="date-tile"><span>' + MON[d.getUTCMonth()] + '</span><b>' + d.getUTCDate() + '</b></div><div class="grow"><div class="t">' + esc(r.LeaveType) + '</div><div class="s">' + fr(r.StartDate, r.EndDate) + ' · ' + plural(+r.WorkingDays, 'working day') + '</div></div>' + spill(r.Status) + '</div>';
+    }).join('') + '</div>' : '<div class="empty"><b>No leave planned</b>Time for a break? Plan ahead and give 7 days\' notice.</div>') + '</div>' +
+    '<div class="card"><div class="card-head"><h2>Public holidays</h2><span class="fine">Not taken from your balance</span></div><div class="list">' +
+    hols.map(function (x) { var d = pd(x.Date); return '<div class="li"><div class="date-tile"><span>' + MON[d.getUTCMonth()] + '</span><b>' + d.getUTCDate() + '</b></div><div class="grow"><div class="t">' + esc(x.Name) + '</div><div class="s">' + DOW[d.getUTCDay()] + (x.Note ? ' · ' + esc(x.Note) : '') + '</div></div></div>'; }).join('') + '</div></div></div>';
+  html += '<div class="card"><div class="card-head"><h2>Recent requests</h2><button class="btn sm" data-act="tab" data-tab="mine">See all</button></div>' + reqTable(b.myRequests.slice(0, 5), false) + '</div>';
+  return html;
+}
+function balCard(x, featured) {
+  var u = x.allowance ? Math.min(100, x.used / x.allowance * 100) : 0, p = x.allowance ? Math.min(100 - u, x.pending / x.allowance * 100) : 0;
+  return '<div class="bal' + (featured ? ' featured' : '') + '" style="--c:' + esc(x.color) + '"><div class="lbl">' + esc(x.type) + '</div>' +
+    '<div class="num">' + x.available + '<span>of ' + x.allowance + ' left</span></div><div class="bar"><i class="u" style="width:' + u + '%"></i><i class="p" style="width:' + p + '%"></i></div>' +
+    '<div class="meta">' + x.used + ' used' + (x.pending ? ' · ' + x.pending + ' pending' : '') + '</div></div>';
+}
+function reqTable(rows, withActions, showEmp) {
+  if (!rows.length) return '<div class="empty"><b>Nothing here yet</b>No requests match.</div>';
+  return '<div class="tbl-wrap"><table class="t"><thead><tr><th>Request</th>' + (showEmp ? '<th>Employee</th>' : '') + '<th>Type</th><th>Dates</th><th>Days</th><th>Status</th><th>Submitted</th>' + (withActions ? '<th></th>' : '') + '</tr></thead><tbody>' +
+    rows.map(function (r) {
+      return '<tr class="click" data-act="detail" data-id="' + esc(r.RequestID) + '"><td class="mono">' + esc(r.RequestID) + '</td>' + (showEmp ? '<td><b>' + esc(r.EmployeeName) + '</b><div class="fine">' + esc(r.Department) + '</div></td>' : '') +
+        '<td>' + tpill(r.LeaveType) + '</td><td>' + fr(r.StartDate, r.EndDate) + '</td><td>' + esc(r.WorkingDays) + '</td><td>' + spill(r.Status) + '</td><td class="fine">' + fstamp(r.SubmittedAt) + '</td>' +
+        (withActions ? '<td style="text-align:right">' + (r.Status === 'Pending' ? '<button class="btn sm bad" data-act="cancel" data-id="' + esc(r.RequestID) + '">Cancel</button>' : '') + '</td>' : '') + '</tr>';
+    }).join('') + '</tbody></table></div>';
+}
+
+/* ---------------- NEW REQUEST ---------------- */
+function vNew() {
+  var b = S.boot;
+  if (S.success) return vSuccess();
+  var mgr = (b.me.managerId || '');
+  return '<div class="grid form-grid"><div class="card"><div class="card-head" style="margin-bottom:0"><div><h2>New leave request</h2><p class="fine" style="margin:4px 0 0">Every field is checked against the leave policy as you type.</p></div></div>' +
+    '<label for="f-type">Leave type</label><select id="f-type">' + b.types.map(function (t) { return '<option' + (t.type === S.form.type ? ' selected' : '') + '>' + esc(t.type) + '</option>'; }).join('') + '</select>' +
+    '<div class="type-hint" id="type-hint"></div>' +
+    '<div class="row2"><div><label for="f-start">First day of leave</label><input type="date" id="f-start" value="' + esc(S.form.start) + '"></div><div><label for="f-end">Last day of leave</label><input type="date" id="f-end" value="' + esc(S.form.end) + '"></div></div>' +
+    '<label for="f-reason">Reason <span class="count" id="f-count">0/500</span></label><textarea id="f-reason" maxlength="500" placeholder="A short reason for your manager, e.g. Family visit to Muscat">' + esc(S.form.reason) + '</textarea>' +
+    '<div id="doc-wrap"><label for="f-doc">Supporting document <span class="muted" style="font-weight:500">(link or note)</span></label><input type="text" id="f-doc" placeholder="Google Drive link to the certificate, or a note" value="' + esc(S.form.doc) + '"></div>' +
+    '<button class="btn primary big" style="margin-top:18px" id="f-submit" data-act="submit" disabled>Submit request</button>' +
+    '<p class="fine" style="margin:10px 0 0;text-align:center">' + (mgr ? 'Your manager is notified by email as soon as you submit.' : 'Your request goes to HR.') + ' Please don\'t include detailed medical information.</p></div>' +
+    '<aside class="card sticky" id="check-panel"></aside></div>';
+}
+function bindForm() {
+  var upd = function () {
+    var next = { type: $('#f-type').value, start: $('#f-start').value, end: $('#f-end').value, reason: $('#f-reason').value, doc: $('#f-doc').value };
+    if (JSON.stringify(next) === JSON.stringify(S.form) && S.check) return;   // 'change' after 'input': nothing new
+    S.form = next;
+    if (S.form.start && (!S.form.end || S.form.end < S.form.start) && this && this.id === 'f-start') { S.form.end = S.form.start; $('#f-end').value = S.form.start; }
+    $('#f-count').textContent = S.form.reason.length + '/500';
+    typeHint(); scheduleCheck();
+  };
+  ['f-type', 'f-start', 'f-end', 'f-reason', 'f-doc'].forEach(function (id) { $('#' + id).addEventListener('input', upd); $('#' + id).addEventListener('change', upd); });
+  $('#f-count').textContent = S.form.reason.length + '/500';
+  typeHint(); renderCheck(); if (S.form.start) scheduleCheck();
+}
+function typeHint() {
+  var t = S.boot.types.filter(function (x) { return x.type === S.form.type; })[0]; if (!t) return;
+  var bal = S.boot.balances.filter(function (x) { return x.type === t.type; })[0];
+  var bits = [esc(t.desc)];
+  bits.push('<b>' + bal.available + '</b> of ' + bal.allowance + ' days available');
+  if (t.notice) bits.push(t.notice + ' days\' notice');
+  if (t.max) bits.push('max ' + t.max + ' per request');
+  $('#type-hint').innerHTML = bits.join(' · ') + ' <a href="#" data-act="policy" data-sec="' + esc(t.section) + '">Policy ' + esc(t.section) + '</a>';
+  $('#doc-wrap').classList.toggle('hidden', t.docAfter === null);
+}
+var checkTimer = null;
+function scheduleCheck() {
+  clearTimeout(checkTimer);
+  if (!S.form.start || !S.form.end) { S.check = null; renderCheck(); return; }
+  S.checking = true; renderCheck();
+  checkTimer = setTimeout(function () {
+    var seq = ++S.checkSeq;
+    api('check', S.form).then(function (r) {
+      if (seq !== S.checkSeq) return;
+      S.checking = false;
+      if (r.ok) S.check = r.data; else if (r.auth === false) return showLogin(); else toast(r.error, 'err');
+      renderCheck();
+    });
+  }, 380);
+}
+function renderCheck() {
+  var p = $('#check-panel'); if (!p) return;
+  var c = S.check, btn = $('#f-submit');
+  var head = function (state, label) { return '<div class="check-head"><span class="spark">' + ic('spark') + '</span><div><h3>Smart check</h3><div class="fine">Policy rules, live</div></div><span class="state ' + state + '">' + label + '</span></div>'; };
+  if (!S.form.start || !S.form.end) {
+    btn && (btn.disabled = true);
+    p.innerHTML = head('idle', 'Waiting for dates') + '<div class="empty" style="padding:18px 6px"><b>Pick your dates</b>Ajaza will count working days (skipping Saturdays, Sundays and public holidays), check your balance, the notice period and who else in your team is away.</div>';
+    return;
+  }
+  if (S.checking && !c) { btn && (btn.disabled = true); p.innerHTML = head('idle', 'Checking…') + '<div class="shimmer"></div><div class="shimmer" style="width:70%"></div><div class="shimmer" style="width:85%"></div>'; return; }
+  if (!c) return;
+  var i = c.info || {}, nErr = c.errors.length, nW = c.warnings.length;
+  btn && (btn.disabled = !!nErr);   // the server re-validates on submit anyway
+  var state = nErr ? ['bad', nErr === 1 ? '1 thing to fix' : nErr + ' things to fix'] : nW ? ['warn', 'Ready · ' + plural(nW, 'flag')] : ['ok', 'Ready to submit'];
+  var html = head(state[0], S.checking ? 'Checking…' : state[1]);
+  if (i.working !== undefined) {
+    html += '<div class="stats"><div class="stat"><b>' + i.working + '</b><span>working days</span></div><div class="stat"><b>' + i.calendar + '</b><span>calendar days</span></div>' +
+      (i.after !== undefined ? '<div class="stat' + (i.after < 0 ? ' neg' : '') + '"><b>' + i.after + '</b><span>left after</span></div>' : '<div class="stat"><b>–</b><span>left after</span></div>') + '</div>';
+    if (i.allowance) {
+      var used = Math.max(0, i.allowance - i.available), take = Math.max(0, Math.min(i.working, i.available));
+      html += '<div class="bar" style="height:9px;margin-top:12px"><i class="u" style="width:' + (used / i.allowance * 100) + '%;background:#c9c1ae"></i><i class="u" style="width:' + (take / i.allowance * 100) + '%;background:' + typeColor(S.form.type) + '"></i></div>' +
+        '<div class="fine">' + (i.allowance - i.available) + ' used or reserved · ' + i.working + ' for this request · ' + Math.max(i.after, 0) + ' left of ' + i.allowance + '</div>';
+    }
+  }
+  html += '<ul class="msgs">' +
+    c.errors.map(function (x) { return '<li class="e">' + ic('stop') + '<span>' + esc(x) + '</span></li>'; }).join('') +
+    c.warnings.map(function (x) { return '<li class="w">' + ic('alert') + '<span>' + esc(x) + '</span></li>'; }).join('') +
+    c.tips.map(function (x) { return '<li class="t">' + ic('bulb') + '<span>' + esc(x) + (i.suggestEnd && x.indexOf('stay within') >= 0 ? ' <a href="#" data-act="useSuggest">Use this date</a>' : '') + '</span></li>'; }).join('') +
+    (!nErr && !nW ? '<li class="k">' + ic('check') + '<span>All policy checks passed: balance, notice period, no overlaps and team coverage are fine.</span></li>' : '') + '</ul>';
+  html += '<p class="fine" style="margin:14px 0 0">' + ic('book', 'width:13px;height:13px;vertical-align:-2px') + ' Based on the Horizon Trading leave policy. Weekend: Saturday and Sunday. Warnings do not block you, but your manager will see them.</p>';
+  p.innerHTML = html;
+}
+function vSuccess() {
+  var s = S.success, r = s.request;
+  return '<div class="card success"><div class="bigok">' + ic('check') + '</div><h2 style="font-size:24px">Request submitted</h2>' +
+    '<p class="muted" style="margin:6px 0 0"><span class="mono">' + esc(r.RequestID) + '</span> · ' + esc(r.LeaveType) + ' · ' + fr(r.StartDate, r.EndDate) + ' · ' + plural(+r.WorkingDays, 'working day') + ' · ' + spill(r.Status) + '</p>' +
+    '<h3 style="margin-top:22px">What happened automatically</h3>' + timeline(s.automation) +
+    '<div class="flag" style="background:var(--info-soft);color:var(--info-ink)">' + ic('shield') + '<span>Your manager sees an AI-assisted summary of this request to help them decide. A person always makes the final decision.</span></div>' +
+    '<div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap"><button class="btn primary" data-act="tab" data-tab="mine">View my requests</button><button class="btn" data-act="another">New request</button>' +
+    (!IS_GAS ? '<button class="btn" data-act="tab" data-tab="outbox">' + ic('mail') + 'See the emails</button>' : '') + '</div></div>';
+}
+function timeline(steps) {
+  return '<ol class="timeline">' + steps.map(function (x) { return '<li><span class="dot ' + (x.ok ? '' : 'no') + '">' + ic(x.ok ? 'check' : 'x') + '</span>' + esc(x.text) + '</li>'; }).join('') + '</ol>';
+}
+
+/* ---------------- MY REQUESTS ---------------- */
+function vMine() {
+  var f = S.f.mine;
+  return '<div class="card"><div class="card-head"><div><h2>My requests</h2><p class="fine" style="margin:4px 0 0">Click a request to see details. Pending requests can be cancelled.</p></div>' +
+    '<div class="filters"><input type="search" data-filter="mine.q" placeholder="Search ID or reason" value="' + esc(f.q) + '">' +
+    '<select data-filter="mine.type"><option>All</option>' + S.boot.types.map(function (t) { return '<option' + (f.type === t.type ? ' selected' : '') + '>' + esc(t.type) + '</option>'; }).join('') + '</select></div></div>' +
+    statusChips('mine') + '<div id="mine-list" style="margin-top:12px"></div></div>';
+}
+function statusChips(key) {
+  var cur = S.f[key].status;
+  return '<div class="chips">' + ['All', 'Pending', 'Approved', 'Rejected', 'Cancelled'].map(function (s) { return '<button class="chip' + (cur === s ? ' on' : '') + '" data-act="chip" data-key="' + key + '" data-v="' + s + '">' + s + '</button>'; }).join('') + '</div>';
+}
+function applyFilter(rows, f) {
+  var q = (f.q || '').toLowerCase().trim();
+  return rows.filter(function (r) {
+    if (f.status && f.status !== 'All' && r.Status !== f.status) return false;
+    if (f.type && f.type !== 'All' && r.LeaveType !== f.type) return false;
+    if (f.dept && f.dept !== 'All' && r.Department !== f.dept) return false;
+    if (q && [r.RequestID, r.Reason, r.EmployeeName, r.LeaveType, r.ManagerComment].join(' ').toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
+}
+function renderMineList() { var el = $('#mine-list'); if (el) el.innerHTML = reqTable(applyFilter(S.boot.myRequests, S.f.mine), true); }
+
+/* ---------------- DETAIL MODAL ---------------- */
+function findReq(id) {
+  var b = S.boot, all = b.myRequests.concat(b.teamRequests || []).concat(b.approvals || []);
+  return all.filter(function (r) { return r.RequestID === id; })[0];
+}
+function showDetail(id) {
+  var r = findReq(id); if (!r) return;
+  var mine = r.EmployeeID === S.boot.me.id;
+  var rows = [['Employee', esc(r.EmployeeName) + ' · ' + esc(r.Department)], ['Leave type', tpill(r.LeaveType)], ['Dates', fd(r.StartDate, true) + ' → ' + fd(r.EndDate, true)],
+    ['Working days', esc(r.WorkingDays)], ['Reason', esc(r.Reason)]];
+  if (r.DocumentLink) rows.push(['Document', /^https?:/.test(r.DocumentLink) ? '<a href="' + esc(r.DocumentLink) + '" target="_blank" rel="noopener">' + esc(r.DocumentLink) + '</a>' : esc(r.DocumentLink)]);
+  var tl = [{ ok: true, text: 'Submitted ' + fstamp(r.SubmittedAt) }];
+  if (r.Status !== 'Pending') tl.push({ ok: r.Status === 'Approved', text: r.Status + ' by ' + (r.DecisionBy || '—') + ' · ' + fstamp(r.DecisionAt) + (r.ManagerComment ? ' — “' + r.ManagerComment + '”' : '') });
+  else tl.push({ ok: true, text: 'Waiting for ' + (mine ? 'your manager' : 'a decision') });
+  var flags = String(r.Warnings || '').split(' | ').filter(Boolean);
+  openModal('<div class="mh"><h2><span class="mono" style="font-size:15px">' + esc(r.RequestID) + '</span></h2>' + spill(r.Status) + '<button class="btn ghost sm" data-act="close">' + ic('x') + '</button></div><div class="mb">' +
+    '<dl class="kv">' + rows.map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + x[1] + '</dd>'; }).join('') + '</dl>' +
+    (flags.length ? '<div style="margin-top:12px">' + flags.map(function (f) { return '<div class="flag">' + ic('alert') + '<span>' + esc(f) + '</span></div>'; }).join('') + '</div>' : '') +
+    (r.AISummary && !mine ? '<div class="ai-box" style="border:1px solid var(--line2);border-radius:12px;margin-top:14px">' + aiInner(r) + '</div>' : '') +
+    '<h3 style="margin-top:18px">Timeline</h3>' + timeline(tl) +
+    (mine && r.Status === 'Pending' ? '<button class="btn bad" data-act="cancel" data-id="' + esc(r.RequestID) + '">Cancel this request</button>' : '') + '</div>');
+}
+function openModal(html, wide) { var m = $('#modal'); m.innerHTML = '<div class="box' + (wide ? ' wide' : '') + '">' + html + '</div>'; m.classList.remove('hidden'); }
+function closeModal() { $('#modal').classList.add('hidden'); $('#modal').innerHTML = ''; }
+
+/* ---------------- APPROVALS ---------------- */
+function aiInner(r) {
+  var parts = String(r.AISummary || '').split(' — '), summary = parts[0], reasons = parts.slice(1).join(' — ');
+  var rl = reasons ? reasons.split(' • ').filter(Boolean) : [];
+  return '<div class="hd"><span class="spark" style="width:26px;height:26px">' + ic('spark') + '</span><h3>AI review</h3><span class="src ' + esc(r.AISource) + '">' + (r.AISource === 'Gemini' ? 'Gemini' : 'Rule engine') + '</span>' +
+    '<span class="risk ' + esc(r.AIRisk) + '">' + esc(r.AIRisk || '–') + ' risk</span></div>' +
+    '<div class="rec">Suggestion: <b>' + esc(r.AIRecommendation === 'Approve' ? 'Approve' : 'Review carefully') + '</b></div><div>' + esc(summary) + '</div>' +
+    (rl.length ? '<ul>' + rl.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
+    '<div class="disc">' + ic('shield', 'width:14px;height:14px') + 'Advisory only. You make the final decision.</div>';
+}
+function vApprovals() {
+  var b = S.boot, list = b.approvals.slice().sort(function (a, c) { return a.SubmittedAt < c.SubmittedAt ? -1 : 1; });
+  var html = '<div class="hero" style="margin-bottom:16px"><div><div class="eyebrow">Manager</div><h1>Approvals</h1><p>' + (list.length ? plural(list.length, 'request') + ' waiting, oldest first.' : 'Nothing waiting for you.') + '</p></div></div>';
+  if (!list.length) html += '<div class="card"><div class="empty"><b>All caught up 🎉</b>New requests from your team will appear here, and you\'ll get an email.</div></div>';
+  list.forEach(function (r) {
+    var e = r.employee || { name: r.EmployeeName, title: '', dept: r.Department };
+    var after = r.balance ? r.balance.available : null;   // already reserves this and other pending requests
+    var flags = String(r.Warnings || '').split(' | ').filter(Boolean);
+    html += '<article class="card appr" id="ap-' + esc(r.RequestID) + '"><header>' + avatar(e.name) + '<div class="grow"><h3>' + esc(e.name) + '</h3><div class="fine">' + esc(e.title) + ' · ' + esc(e.dept) + '</div></div>' +
+      tpill(r.LeaveType) + '<span class="age' + (r.ageDays >= 2 ? ' old' : '') + '">' + ic('clock', 'width:13px;height:13px;vertical-align:-2px') + ' ' + (r.ageDays <= 0 ? 'Submitted today' : 'Waiting ' + plural(r.ageDays, 'day')) + '</span>' +
+      '<span class="mono muted">' + esc(r.RequestID) + '</span></header>' +
+      '<div class="appr-body"><div class="appr-facts"><dl class="kv"><dt>Dates</dt><dd>' + fd(r.StartDate, true) + ' → ' + fd(r.EndDate, true) + '</dd><dt>Working days</dt><dd>' + esc(r.WorkingDays) + '</dd>' +
+      (after !== null ? '<dt>Balance after</dt><dd>' + after + ' of ' + r.balance.allowance + ' days</dd>' : '') +
+      '<dt>Reason</dt><dd style="font-weight:500">' + esc(r.Reason) + '</dd>' + (r.DocumentLink ? '<dt>Document</dt><dd style="font-weight:500;word-break:break-all">' + esc(r.DocumentLink) + '</dd>' : '') + '</dl>' +
+      flags.map(function (f) { return '<div class="flag">' + ic('alert') + '<span>' + esc(f) + '</span></div>'; }).join('') +
+      '<div style="margin-top:12px"><div class="fine" style="font-weight:700;color:var(--ink2)">' + ic('users', 'width:14px;height:14px;vertical-align:-2px') + ' Team members off at the same time</div>' +
+      (r.teamOff.length ? r.teamOff.map(function (p) { return '<div class="fine" style="margin-top:4px">• <b style="color:var(--ink)">' + esc(p.name) + '</b> · ' + esc(p.type) + ' · ' + fr(p.start, p.end) + ' · ' + esc(p.status) + '</div>'; }).join('') : '<div class="fine" style="margin-top:4px">Nobody, coverage is fine.</div>') + '</div></div>' +
+      '<div class="ai-box" id="ai-' + esc(r.RequestID) + '">' + aiInner(r) + '<button class="btn sm ghost" style="margin-top:6px" data-act="rereview" data-id="' + esc(r.RequestID) + '">' + ic('refresh', 'width:14px;height:14px') + 'Regenerate review</button></div></div>' +
+      '<footer><textarea id="cm-' + esc(r.RequestID) + '" placeholder="Comment for ' + esc(first(e.name)) + ' (required if you reject)"></textarea>' +
+      '<button class="btn bad" data-act="decide" data-d="Rejected" data-id="' + esc(r.RequestID) + '">' + ic('x') + 'Reject</button><button class="btn ok" data-act="decide" data-d="Approved" data-id="' + esc(r.RequestID) + '">' + ic('check') + 'Approve</button>' +
+      '<div class="err-inline" id="er-' + esc(r.RequestID) + '"></div></footer></article>';
+  });
+  html += '<div class="card" style="margin-top:22px"><div class="card-head"><div><h2>' + (isHR() ? 'All requests' : 'Team history') + '</h2><p class="fine" style="margin:4px 0 0">Search and filter every request from ' + (isHR() ? 'the company' : 'your team') + '.</p></div>' +
+    '<div class="filters"><input type="search" data-filter="hist.q" placeholder="Search name, ID, reason" value="' + esc(S.f.hist.q) + '"></div></div>' + statusChips('hist') + '<div id="hist-list" style="margin-top:12px"></div></div>';
+  return html;
+}
+function renderHistList() {
+  var el = $('#hist-list'); if (!el) return;
+  var rows = (S.boot.teamRequests || []).filter(function (r) { return r.EmployeeID !== S.boot.me.id; }).slice().sort(function (a, c) { return a.SubmittedAt < c.SubmittedAt ? 1 : -1; });
+  el.innerHTML = reqTable(applyFilter(rows, S.f.hist), false, true);
+}
+function decide(id, d) {
+  var cm = $('#cm-' + id), er = $('#er-' + id), comment = cm ? cm.value.trim() : '';
+  if (d === 'Rejected' && comment.length < 5) { er.textContent = 'Please write a short reason for the employee before rejecting.'; cm.focus(); return; }
+  if (S.busy[id]) return; S.busy[id] = true;
+  $$('#ap-' + id + ' footer .btn').forEach(function (b) { b.disabled = true; });
+  er.innerHTML = '<span class="spin dark"></span>';
+  api('decide', { id: id, decision: d, comment: comment }).then(function (r) {
+    S.busy[id] = false;
+    if (!r.ok) { er.textContent = r.error; $$('#ap-' + id + ' footer .btn').forEach(function (b) { b.disabled = false; }); return; }
+    loadBoot().then(function () {
+      openModal('<div class="mh"><h2>' + (d === 'Approved' ? '✅ Approved' : '❌ Rejected') + '</h2><button class="btn ghost sm" data-act="close">' + ic('x') + '</button></div><div class="mb"><p style="margin-top:0"><span class="mono">' + esc(id) + '</span> · ' + esc(r.data.request.EmployeeName) + '</p><h3>Automation that ran</h3>' + timeline(r.data.automation) + '</div>');
+    });
+  });
+}
+
+/* ---------------- CALENDAR ---------------- */
+function vCalendar() {
+  var b = S.boot, y = S.cal.y, m = S.cal.m;
+  var depts = ['All'].concat((b.team || []).map(function (e) { return e.dept; }).filter(function (d, i, a) { return a.indexOf(d) === i; }));
+  var reqs = (b.teamRequests || []).concat(b.myRequests).filter(function (r) { return r.Status === 'Approved' || r.Status === 'Pending'; })
+    .filter(function (r, i, a) { return a.map(function (x) { return x.RequestID; }).indexOf(r.RequestID) === i; })
+    .filter(function (r) { return S.calDept === 'All' || r.Department === S.calDept; });
+  var firstDay = new Date(Date.UTC(y, m, 1)), startOffset = (firstDay.getUTCDay() + 6) % 7, start = addD(iso(firstDay), -startOffset);
+  var hol = {}; b.holidays.forEach(function (h) { hol[h.Date] = h.Name; });
+  var weekend = b.app.weekend || [6, 0];
+  var cells = '', d = start, monthStr = y + '-' + ('0' + (m + 1)).slice(-2);
+  ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].forEach(function (x) { cells += '<div class="dh">' + x + '</div>'; });
+  for (var k = 0; k < 42; k++) {
+    var dd = pd(d), we = weekend.indexOf(dd.getUTCDay()) >= 0;
+    var off = reqs.filter(function (r) { return r.StartDate <= d && r.EndDate >= d; });
+    var show = we || hol[d] ? [] : off;
+    cells += '<div class="d' + (we ? ' we' : '') + (d.slice(0, 7) !== monthStr ? ' out' : '') + (d === b.today ? ' today' : '') + '"><span class="n">' + dd.getUTCDate() + '</span>' +
+      (hol[d] ? '<span class="hol" title="' + esc(hol[d]) + '">' + esc(hol[d]) + '</span>' : '') +
+      show.slice(0, 3).map(function (r) { return '<span class="who' + (r.Status === 'Pending' ? ' pend' : '') + '" style="--c:' + typeColor(r.LeaveType) + '" title="' + esc(r.EmployeeName + ' · ' + r.LeaveType + ' · ' + r.Status) + '" data-act="detail" data-id="' + esc(r.RequestID) + '">' + esc(first(r.EmployeeName)) + '</span>'; }).join('') +
+      (show.length > 3 ? '<span class="fine">+' + (show.length - 3) + ' more</span>' : '') + '</div>';
+    d = addD(d, 1);
+    if (k >= 34 && d.slice(0, 7) !== monthStr && pd(d).getUTCDay() === 1) break;
+  }
+  var monthList = reqs.filter(function (r) { return r.StartDate.slice(0, 7) <= monthStr && r.EndDate.slice(0, 7) >= monthStr; }).sort(function (a, c) { return a.StartDate < c.StartDate ? -1 : 1; });
+  var types = b.types.filter(function (t) { return reqs.some(function (r) { return r.LeaveType === t.type; }); });
+  return '<div class="card"><div class="cal-head"><button class="btn sm" data-act="calMove" data-n="-1">' + ic('left') + '</button><h2>' + MONTHS[m] + ' ' + y + '</h2><button class="btn sm" data-act="calMove" data-n="1">' + ic('right') + '</button>' +
+    '<button class="btn sm ghost" data-act="calMove" data-n="0">Today</button><span style="flex:1"></span>' +
+    (depts.length > 2 ? '<select id="cal-dept" style="width:auto">' + depts.map(function (x) { return '<option' + (x === S.calDept ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>' : '') + '</div>' +
+    '<div class="cal">' + cells + '</div><div class="legend">' + types.map(function (t) { return tpill(t.type); }).join('') +
+    '<span><span class="who pend" style="--c:#5b6470;display:inline-block;padding:0 6px;font-size:11px;border-radius:5px">Name</span> = pending</span><span>Shaded = weekend</span></div></div>' +
+    '<div class="card"><div class="card-head"><h2>Who\'s off in ' + MONTHS[m] + '</h2><span class="fine">Team limit: ' + b.app.teamLimit + ' people per day</span></div>' + reqTable(monthList, false, true) + '</div>';
+}
+
+/* ---------------- REPORTS (HR) ---------------- */
+function vReports() {
+  var b = S.boot, yr = b.today.slice(0, 4), all = b.teamRequests || [];
+  var thisYear = all.filter(function (r) { return String(r.StartDate).slice(0, 4) === yr; });
+  var appr = all.filter(function (r) { return r.Status === 'Approved'; }), rej = all.filter(function (r) { return r.Status === 'Rejected'; });
+  var decided = all.filter(function (r) { return (r.Status === 'Approved' || r.Status === 'Rejected') && r.DecisionAt && r.SubmittedAt; });
+  var hrs = decided.map(function (r) { return (Date.parse(String(r.DecisionAt).replace(' ', 'T')) - Date.parse(String(r.SubmittedAt).replace(' ', 'T'))) / 36e5; }).filter(function (x) { return !isNaN(x) && x >= 0; });
+  var avgH = hrs.length ? hrs.reduce(function (a, x) { return a + x; }, 0) / hrs.length : 0;
+  var daysTaken = thisYear.filter(function (r) { return r.Status === 'Approved'; }).reduce(function (a, r) { return a + (+r.WorkingDays || 0); }, 0);
+  var kpi = function (v, l) { return '<div class="kpi"><b>' + v + '</b><span>' + l + '</span></div>'; };
+  var html = '<div class="hero" style="margin-bottom:16px"><div><div class="eyebrow">HR</div><h1>Leave reports</h1><p>Live from the Requests sheet · ' + yr + '</p></div><button class="btn" data-act="csv">' + ic('dl') + 'Export CSV</button></div>';
+  html += '<div class="kpis">' + kpi(thisYear.length, 'Requests in ' + yr) + kpi(all.filter(function (r) { return r.Status === 'Pending'; }).length, 'Pending now') +
+    kpi((appr.length + rej.length ? Math.round(appr.length / (appr.length + rej.length) * 100) : 0) + '%', 'Approval rate') +
+    kpi(avgH < 48 ? Math.round(avgH) + ' h' : (avgH / 24).toFixed(1) + ' d', 'Average decision time') + kpi(daysTaken, 'Leave days approved') + '</div>';
+  // by type
+  var byType = b.types.map(function (t) { return { k: t.type, c: t.color, v: thisYear.filter(function (r) { return r.Status === 'Approved' && r.LeaveType === t.type; }).reduce(function (a, r) { return a + (+r.WorkingDays || 0); }, 0) }; }).filter(function (x) { return x.v; });
+  var maxT = Math.max.apply(null, byType.map(function (x) { return x.v; }).concat([1]));
+  var depts = {}; thisYear.forEach(function (r) { depts[r.Department] = depts[r.Department] || { a: 0, p: 0, r: 0 }; if (r.Status === 'Approved') depts[r.Department].a++; else if (r.Status === 'Pending') depts[r.Department].p++; else if (r.Status === 'Rejected') depts[r.Department].r++; });
+  var maxD = Math.max.apply(null, Object.keys(depts).map(function (k) { return depts[k].a + depts[k].p + depts[k].r; }).concat([1]));
+  html += '<div class="grid g2"><div class="card"><h2>Approved days by leave type</h2><p class="fine" style="margin:4px 0 10px">Working days, ' + yr + '</p>' +
+    (byType.length ? byType.map(function (x) { return '<div class="hbar" style="--c:' + x.c + '"><span>' + esc(x.k) + '</span><div class="track"><i style="width:' + (x.v / maxT * 100) + '%"></i></div><span class="v">' + x.v + '</span></div>'; }).join('') : '<div class="empty">No approved leave yet.</div>') + '</div>' +
+    '<div class="card"><h2>Requests by department</h2><p class="fine" style="margin:4px 0 10px">Approved · pending · rejected</p>' +
+    Object.keys(depts).map(function (k) { var x = depts[k], t = x.a + x.p + x.r; return '<div class="hbar"><span>' + esc(k) + '</span><div class="track" style="display:flex"><i style="width:' + (x.a / maxD * 100) + '%;background:var(--ok);border-radius:0"></i><i style="width:' + (x.p / maxD * 100) + '%;background:#e0a526;border-radius:0"></i><i style="width:' + (x.r / maxD * 100) + '%;background:var(--bad);border-radius:0"></i></div><span class="v">' + t + '</span></div>'; }).join('') +
+    '<div class="legend"><span>🟩 Approved</span><span>🟨 Pending</span><span>🟥 Rejected</span></div></div></div>';
+  // monthly
+  var months = []; for (var i = 0; i < 12; i++) months.push(0);
+  thisYear.filter(function (r) { return r.Status === 'Approved'; }).forEach(function (r) { months[+r.StartDate.slice(5, 7) - 1] += (+r.WorkingDays || 0); });
+  var maxM = Math.max.apply(null, months.concat([1]));
+  html += '<div class="card"><h2>Approved leave days per month</h2><p class="fine" style="margin:4px 0 0">Plan staffing around the busy months</p><div class="vbars">' +
+    months.map(function (v, i) { return '<div class="col"><b>' + (v || '') + '</b><i style="height:' + (v / maxM * 110) + 'px"></i><span>' + MON[i] + '</span></div>'; }).join('') + '</div></div>';
+  // balances
+  html += '<div class="card"><div class="card-head"><h2>Employee balances</h2><span class="fine">Annual and sick leave, ' + yr + '</span></div><div class="tbl-wrap"><table class="t"><thead><tr><th>Employee</th><th>Department</th><th>Annual available</th><th>Annual used</th><th>Pending</th><th>Sick used</th></tr></thead><tbody>' +
+    (b.teamBalances || []).map(function (e) {
+      var a = e.balances.filter(function (x) { return x.type === 'Annual Leave'; })[0] || {}, s = e.balances.filter(function (x) { return x.type === 'Sick Leave'; })[0] || {};
+      var pend = e.balances.reduce(function (t, x) { return t + x.pending; }, 0);
+      return '<tr><td><b>' + esc(e.name) + '</b> <span class="mono muted">' + esc(e.id) + '</span></td><td>' + esc(e.dept) + '</td><td><b>' + a.available + '</b> / ' + a.allowance + '</td><td>' + a.used + '</td><td>' + (pend || '–') + '</td><td>' + s.used + '</td></tr>';
+    }).join('') + '</tbody></table></div></div>';
+  // AI evaluation
+  var L = b.aiLog || { total: 0, bySource: {}, recent: [] };
+  html += '<div class="card"><div class="card-head"><div><h2>AI assistant monitoring</h2><p class="fine" style="margin:4px 0 0">Human-in-the-loop: every agent answer and the tools it used are logged in the AILog sheet, and employees can rate it.</p></div></div>' +
+    '<div class="kpis" style="grid-template-columns:repeat(4,1fr);margin-bottom:12px">' + kpi(L.total, 'AI interactions logged') + kpi(L.bySource['Gemini agent'] || 0, 'Answered by the Gemini agent') + kpi(L.bySource.Error || 0, 'Failed AI calls') + kpi((L.helpful || 0) + ' 👍 · ' + (L.notHelpful || 0) + ' 👎', 'Employee ratings') + '</div>' +
+    (L.recent.length ? '<div class="tbl-wrap"><table class="t"><thead><tr><th>When</th><th>Question</th><th>Answer</th><th>Source</th><th>Rating</th></tr></thead><tbody>' + L.recent.map(function (x) {
+      return '<tr><td class="fine">' + fstamp(x.at) + '</td><td>' + esc(x.input) + '</td><td class="fine">' + esc(String(x.output).slice(0, 140)) + (String(x.output).length > 140 ? '…' : '') + '</td><td><span class="src ' + esc(x.source) + '">' + esc(x.source) + '</span></td><td>' + esc(x.rating || '–') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="empty">No AI interactions yet. Try the Ask AI tab.</div>') + '</div>';
+  // all requests
+  var deptOpts = ['All'].concat(Object.keys(depts));
+  html += '<div class="card"><div class="card-head"><h2>All requests</h2><div class="filters"><input type="search" data-filter="rep.q" placeholder="Search" value="' + esc(S.f.rep.q) + '">' +
+    '<select data-filter="rep.dept">' + deptOpts.map(function (x) { return '<option' + (S.f.rep.dept === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>' +
+    '<select data-filter="rep.type"><option>All</option>' + b.types.map(function (t) { return '<option' + (S.f.rep.type === t.type ? ' selected' : '') + '>' + esc(t.type) + '</option>'; }).join('') + '</select></div></div>' + statusChips('rep') + '<div id="rep-list" style="margin-top:12px"></div></div>';
+  return html;
+}
+function renderRepList() { var el = $('#rep-list'); if (el) el.innerHTML = reqTable(applyFilter((S.boot.teamRequests || []).slice().reverse(), S.f.rep), false, true); }
+function exportCsv() {
+  var rows = applyFilter(S.boot.teamRequests || [], S.f.rep);
+  var cols = ['RequestID', 'EmployeeID', 'EmployeeName', 'Department', 'LeaveType', 'StartDate', 'EndDate', 'WorkingDays', 'Status', 'SubmittedAt', 'DecisionBy', 'DecisionAt', 'ManagerComment'];
+  var csv = cols.join(',') + '\n' + rows.map(function (r) { return cols.map(function (c) { return '"' + String(r[c] === undefined ? '' : r[c]).replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'ajaza-leave-requests-' + S.boot.today + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+  toast('Exported ' + plural(rows.length, 'request'), 'ok');
+}
+
+/* ---------------- AI AGENT ---------------- */
+var TOOL_LABEL = { get_my_leave_summary: 'Read your balances', list_my_requests: 'Read your requests', search_policy: 'Searched the policy',
+  list_public_holidays: 'Checked public holidays', check_leave_request: 'Ran the 13 policy checks', suggest_leave_dates: 'Searched for the best dates',
+  draft_leave_request: 'Drafted a request', propose_cancellation: 'Prepared a cancellation', list_pending_approvals: 'Read your approvals queue',
+  get_team_availability: 'Checked team availability' };
+function suggestions() {
+  var s = ['Plan 3 days of annual leave in December with the longest break', 'How many days do I have left, and what is still pending?',
+    'I was sick yesterday and today. What do I need to do?', 'Can I take Thursday 17 Dec off?', 'Cancel my pending request'];
+  if (isMgr()) s.splice(1, 0, 'Who on my team is off in the next two weeks?', 'What approvals are waiting for me?');
+  return s;
+}
+function vAsk() {
+  var b = S.boot, on = b.app.ai;
+  var log = '<div class="msg bot">Hi ' + esc(first(b.me.name)) + ' 👋 I\'m your Leave Assistant. Ask me anything about your leave, or tell me what you want to do, for example:\n- "How many days do I have left?"\n- "Find me the best dates for a 3-day break in December"\n- "Book sick leave for today" (I\'ll prepare it, you press Submit)' +
+    (isMgr() ? '\n\nAs a ' + (isHR() ? 'HR manager' : 'manager') + ', I can also show your approvals queue and who on your team is away.' : '') +
+    '\n\nI can\'t approve anything or see other people\'s private details.<div class="meta"><span class="src Gemini">Powered by Google Gemini</span></div></div>';
+  if (!on) log += '<div class="msg bot offline">' + ic('alert', 'width:16px;height:16px;vertical-align:-3px') + ' <b>The Leave Assistant is offline.</b> No Gemini API key is connected, so it can\'t answer. ' +
+    (IS_GAS ? 'An administrator can add one in the Google Sheet: 🌴 Ajaza → Set Gemini API key.' : '<a href="#" data-act="previewSettings">Add a key in Preview settings</a>.') + '</div>';
+  else if (!S.chat.length) log += '<div class="suggest">' + suggestions().map(function (q) { return '<button data-act="suggest" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>';
+  log += S.chat.map(msgHtml).join('');
+  var dis = S.asking || !on ? ' disabled' : '';
+  return '<div class="card chat"><div class="chat-head"><span class="spark">' + ic('spark') + '</span><div style="flex:1"><h3>Leave Assistant</h3><div class="fine">Check your balance, plan time off and get requests ready, in plain language</div></div>' +
+    '<button class="btn sm" data-act="policy">' + ic('book') + 'View policy</button></div>' +
+    '<div class="chat-log" id="chat-log">' + log + '</div>' +
+    '<form class="chat-in" id="chat-form"><input type="text" id="chat-q" placeholder="' + (on ? 'Ask, or tell me what you want to do…' : 'Leave Assistant offline') + '" maxlength="800" autocomplete="off"' + dis + '><button class="btn primary" type="submit"' + dis + '>' + ic('send') + '<span>Send</span></button></form>' +
+    '<div class="fine" style="padding:0 14px 12px;background:#fff">AI can make mistakes. Check important details with HR (' + esc(b.app.hrEmail) + '). Nothing is submitted or cancelled until you confirm. Please don\'t share medical details here.</div></div>';
+}
+function argText(a) {
+  return Object.keys(a || {}).map(function (k) { var v = a[k]; return k.replace(/_/g, ' ') + ': ' + (typeof v === 'string' ? v : JSON.stringify(v)); }).join(' · ');
+}
+function actionHtml(a, i, j) {
+  var head, body, btns = '';
+  if (a.kind === 'submit') {
+    var d = a.draft;
+    head = 'Draft leave request';
+    body = tpill(d.type) + '<div style="margin-top:6px"><b>' + fd(d.start, true) + ' → ' + fd(d.end, true) + '</b>' + (a.working !== undefined ? ' · ' + plural(a.working, 'working day') : '') + '</div>' +
+      '<div class="fine" style="margin-top:4px">Reason: ' + esc(d.reason) + (d.doc ? ' · Document: ' + esc(d.doc) : '') + '</div>' +
+      (a.errors || []).map(function (e) { return '<div class="flag" style="background:var(--bad-soft);color:var(--bad-ink)">' + ic('stop') + '<span>' + esc(e) + '</span></div>'; }).join('') +
+      (a.warnings || []).map(function (w) { return '<div class="flag">' + ic('alert') + '<span>' + esc(w) + '</span></div>'; }).join('');
+    if (!a.done && a.ok) btns = '<button class="btn ok sm" data-act="agentDo" data-i="' + i + '" data-j="' + j + '">' + ic('check') + 'Submit request</button>';
+    if (!a.done) btns += '<button class="btn sm" data-act="agentEdit" data-i="' + i + '" data-j="' + j + '">Edit in form</button>';
+  } else {
+    head = 'Cancel request ' + esc(a.id);
+    body = '<div>' + esc(a.summary) + '</div><div class="fine" style="margin-top:4px">Your manager will be told by email.</div>';
+    if (!a.done) btns = '<button class="btn bad sm" data-act="agentDo" data-i="' + i + '" data-j="' + j + '">Confirm cancellation</button>';
+  }
+  return '<div class="draft"><div class="dh">' + ic(a.kind === 'submit' ? 'plus' : 'x', 'width:15px;height:15px') + ' ' + head + '<span class="fine" style="margin-left:auto">Needs your confirmation</span></div>' + body +
+    (a.busy ? '<div style="margin-top:10px"><span class="spin dark"></span></div>' : '') +
+    (a.done ? '<div class="flag" style="background:var(--ok-soft);color:var(--ok-ink)">' + ic('check') + '<span>' + esc(a.done) + '</span></div>' : '') +
+    (a.error ? '<div class="flag" style="background:var(--bad-soft);color:var(--bad-ink)">' + ic('stop') + '<span>' + esc(a.error) + '</span></div>' : '') +
+    (btns && !a.busy ? '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">' + btns + '</div>' : '') + '</div>';
+}
+function msgHtml(m, idx) {
+  if (m.role === 'user') return '<div class="msg user">' + esc(m.text) + '</div>';
+  if (m.typing) return '<div class="msg bot typing"><span></span><span></span><span></span> <i class="fine" style="margin-left:6px">Thinking and using tools…</i></div>';
+  var pol = S.boot.policy, steps = m.steps || [];
+  return '<div class="msg bot">' +
+    (steps.length ? '<details class="steps"><summary>' + ic('gear', 'width:14px;height:14px;vertical-align:-2px') + ' Used ' + plural(steps.length, 'tool') + '</summary><ol>' +
+      steps.map(function (s) { return '<li><b>' + esc(TOOL_LABEL[s.tool] || s.tool) + '</b> <span class="mono muted">' + esc(s.tool) + '</span>' + (s.ok ? '' : ' <span style="color:var(--bad)">failed</span>') +
+        (argText(s.args) ? '<div class="fine">' + esc(argText(s.args)) + '</div>' : '') + '</li>'; }).join('') + '</ol></details>' : '') +
+    textToHtml(m.text) +
+    (m.actions || []).map(function (a, j) { return actionHtml(a, idx, j); }).join('') +
+    '<div class="meta"><span class="src ' + (m.source === 'Gemini agent' ? 'Gemini' : esc(m.source)) + '">' + esc(m.source) + '</span>' +
+    (m.sources || []).map(function (s) { var p = pol.filter(function (x) { return x.id === s; })[0]; return p ? '<span class="cite" data-act="policy" data-sec="' + esc(s) + '">' + esc(s) + ' · ' + esc(p.title) + '</span>' : ''; }).join('') +
+    (m.logId && m.source === 'Gemini agent' ? '<span class="rate"><button class="' + (m.rated === 'up' ? 'on' : '') + '" data-act="rate" data-i="' + idx + '" data-r="up" title="Helpful">👍</button><button class="' + (m.rated === 'down' ? 'on' : '') + '" data-act="rate" data-i="' + idx + '" data-r="down" title="Not helpful">👎</button></span>' : '') + '</div></div>';
+}
+function ask(q) {
+  q = String(q || '').trim(); if (!q || S.asking) return;
+  var history = S.chat.filter(function (m) { return !m.typing && m.text; }).map(function (m) { return { role: m.role === 'user' ? 'user' : 'model', text: m.text }; });
+  S.chat.push({ role: 'user', text: q }); S.chat.push({ role: 'bot', typing: true }); S.asking = true; renderTab();
+  setTimeout(function () {
+    api('ask', { question: q, history: history }).then(function (r) {
+      S.chat.pop(); S.asking = false;
+      if (r.ok) S.chat.push({ role: 'bot', text: r.data.answer, sources: r.data.sources, source: r.data.source, logId: r.data.logId, steps: r.data.steps, actions: r.data.actions });
+      else if (r.auth === false) return showLogin();
+      else S.chat.push({ role: 'bot', text: 'Sorry, something went wrong: ' + r.error, source: 'Error' });
+      if (S.tab === 'ask') renderTab();
+    });
+  }, 60);
+}
+/** The employee confirms an action the agent prepared. The normal, fully validated endpoints do the work. */
+function agentDo(i, j) {
+  var m = S.chat[i], a = m && m.actions && m.actions[j]; if (!a || a.done || a.busy) return;
+  a.busy = true; a.error = ''; renderTab();
+  var call = a.kind === 'submit' ? api('submit', a.draft) : api('cancel', { id: a.id });
+  call.then(function (r) {
+    a.busy = false;
+    if (!r.ok) { a.error = r.error; return renderTab(); }
+    a.done = a.kind === 'submit' ? 'Submitted as ' + r.data.request.RequestID + '. Your manager has been emailed.' : 'Request ' + a.id + ' cancelled. Your manager has been told.';
+    loadBoot();   // refreshes balances and lists; the chat stays open
+  });
+}
+function showPolicy(sec) {
+  openModal('<div class="mh">' + ic('book') + '<h2>Leave policy · knowledge source</h2><button class="btn ghost sm" data-act="close">' + ic('x') + '</button></div><div class="mb"><p class="fine" style="margin-top:0">This is the trusted document the AI agent and the smart checks use. HR maintains it in the Policy sheet.</p>' +
+    S.boot.policy.map(function (p) { return '<div class="pol' + (p.id === sec ? ' hl' : '') + '" id="pol-' + esc(p.id) + '"><h3><span class="mono muted">' + esc(p.id) + '</span> ' + esc(p.title) + '</h3><div style="margin-top:4px;color:var(--ink2)">' + esc(p.text) + '</div></div>'; }).join('') + '</div>', true);
+  if (sec) { var el = $('#pol-' + sec); if (el) el.scrollIntoView({ block: 'center' }); }
+}
+
+/* ---------------- OUTBOX (preview only) ---------------- */
+function vOutbox() {
+  var o = window.LocalServer.outbox();
+  return '<div class="card"><div class="card-head"><div><h2>Email outbox</h2><p class="fine" style="margin:4px 0 0">In the preview, emails are captured here. In Google Apps Script they are really sent with Gmail.</p></div>' +
+    (o.length ? '<button class="btn sm" data-act="clearOutbox">Clear</button>' : '') + '</div>' +
+    (o.length ? '<div class="list">' + o.map(function (m) { return '<div class="li" style="cursor:pointer" data-act="mail" data-id="' + esc(m.id) + '"><span class="avatar" style="background:var(--pri-soft);color:var(--pri)">' + ic('mail', 'width:16px;height:16px') + '</span><div class="grow"><div class="t">' + esc(m.subject) + '</div><div class="s">To ' + esc(m.intendedFor || m.to) + '</div></div><span class="fine">' + new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</span></div>'; }).join('') + '</div>'
+      : '<div class="empty"><b>No emails yet</b>Submit or approve a request to see the automatic notifications.</div>') + '</div>';
+}
+function showMail(id) {
+  var m = window.LocalServer.outbox().filter(function (x) { return x.id === id; })[0]; if (!m) return;
+  openModal('<div class="mh">' + ic('mail') + '<h2 style="font-size:16px">' + esc(m.subject) + '</h2><button class="btn ghost sm" data-act="close">' + ic('x') + '</button></div><div class="mb"><p class="fine" style="margin-top:0">To: ' + esc(m.intendedFor || m.to) + '</p><iframe style="width:100%;height:540px;border:1px solid var(--line);border-radius:10px" sandbox="" srcdoc="' + esc(m.html) + '"></iframe></div>', true);
+}
+function previewSettings() {
+  var key = window.LocalServer.getKey();
+  openModal('<div class="mh">' + ic('gear') + '<h2>Preview settings</h2><button class="btn ghost sm" data-act="close">' + ic('x') + '</button></div><div class="mb">' +
+    '<label for="ps-key" style="margin-top:0">Gemini API key (optional)</label><input type="password" id="ps-key" value="' + esc(key) + '" placeholder="Paste a key from aistudio.google.com to turn on Gemini">' +
+    '<p class="fine">Stored only in this browser. Without a key, the built-in rule engine and policy search are used. In the real deployment the key lives in Apps Script properties.</p>' +
+    '<div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn primary" data-act="saveKey">Save</button><span style="flex:1"></span><button class="btn bad" data-act="resetDemo">Reset demo data</button></div></div>');
+}
+
+/* ---------------- events ---------------- */
+document.addEventListener('click', function (e) {
+  var a = e.target.closest('[data-act]');
+  if (!a) { if (e.target.id === 'modal') closeModal(); return; }
+  var act = a.getAttribute('data-act'), id = a.getAttribute('data-id');
+  if (a.tagName === 'A') e.preventDefault();
+  switch (act) {
+    case 'tab': closeModal(); setTab(a.getAttribute('data-tab')); break;
+    case 'theme': setTheme(a.getAttribute('data-k'), a.getAttribute('data-v')); break;
+    case 'themeReset': applyTheme(JSON.parse(JSON.stringify(THEME_DEFAULT))); saveTheme(S.theme); renderTab(); toast('Appearance reset to default'); break;
+    case 'noop': break;
+    case 'demo': $('#l-id').value = id; $('#l-pin').value = '1234'; $('#l-btn').focus(); break;
+    case 'logout': api('logout'); store.del('ajaza_token'); S.token = null; S.chat = []; S.tab = 'home'; showLogin(); break;
+    case 'detail': e.stopPropagation(); showDetail(id); break;
+    case 'close': closeModal(); break;
+    case 'cancel':
+      e.stopPropagation();
+      if (!confirm('Cancel request ' + id + '? Your manager will be informed.')) return;
+      api('cancel', { id: id }).then(function (r) { if (!r.ok) return toast(r.error, 'err'); closeModal(); toast('Request ' + id + ' cancelled', 'ok'); loadBoot(); });
+      break;
+    case 'submit': submitForm(); break;
+    case 'another': S.success = null; renderTab(); break;
+    case 'useSuggest': if (S.check && S.check.info.suggestEnd) { S.form.end = S.check.info.suggestEnd; $('#f-end').value = S.form.end; scheduleCheck(); } break;
+    case 'chip': S.f[a.getAttribute('data-key')].status = a.getAttribute('data-v'); $$('.chip', a.parentNode).forEach(function (c) { c.classList.toggle('on', c === a); });
+      ({ mine: renderMineList, hist: renderHistList, rep: renderRepList })[a.getAttribute('data-key')](); break;
+    case 'decide': decide(id, a.getAttribute('data-d')); break;
+    case 'rereview':
+      a.disabled = true; a.innerHTML = '<span class="spin dark"></span> Thinking…';
+      api('reReview', { id: id }).then(function (r) {
+        if (!r.ok) { toast(r.error, 'err'); a.disabled = false; return; }
+        var ap = S.boot.approvals.filter(function (x) { return x.RequestID === id; })[0];
+        ap.AIRisk = r.data.risk; ap.AIRecommendation = r.data.recommendation; ap.AISummary = r.data.summary + (r.data.reasons.length ? ' — ' + r.data.reasons.join(' • ') : ''); ap.AISource = r.data.source;
+        var box = $('#ai-' + id); box.innerHTML = aiInner(ap) + '<button class="btn sm ghost" style="margin-top:6px" data-act="rereview" data-id="' + esc(id) + '">' + ic('refresh', 'width:14px;height:14px') + 'Regenerate review</button>';
+        toast(r.data.source === 'Gemini' ? 'New Gemini review ready' : 'Review updated (rule engine' + (r.data.aiError ? ', AI unavailable' : '') + ')', 'ok');
+      });
+      break;
+    case 'calMove': var n = +a.getAttribute('data-n');
+      if (n === 0) { var t = pd(S.boot.today); S.cal = { y: t.getUTCFullYear(), m: t.getUTCMonth() }; }
+      else { var mm = S.cal.m + n; S.cal = { y: S.cal.y + Math.floor(mm / 12), m: (mm % 12 + 12) % 12 }; }
+      renderTab(); break;
+    case 'csv': exportCsv(); break;
+    case 'suggest': ask(a.getAttribute('data-q')); break;
+    case 'agentDo': agentDo(+a.getAttribute('data-i'), +a.getAttribute('data-j')); break;
+    case 'agentEdit':
+      var dm = S.chat[+a.getAttribute('data-i')], da = dm && dm.actions[+a.getAttribute('data-j')];
+      if (da && da.draft) { S.form = { type: da.draft.type, start: da.draft.start, end: da.draft.end, reason: da.draft.reason, doc: da.draft.doc || '' }; S.check = null; S.success = null; setTab('new'); }
+      break;
+    case 'rate':
+      var m = S.chat[+a.getAttribute('data-i')]; if (!m) return; m.rated = a.getAttribute('data-r');
+      api('rate', { logId: m.logId, rating: m.rated }); renderTab(); toast('Thanks, your feedback helps HR check the AI', 'ok'); break;
+    case 'policy': showPolicy(a.getAttribute('data-sec')); break;
+    case 'mail': showMail(id); break;
+    case 'clearOutbox': window.LocalServer.clearOutbox(); render(); break;
+    case 'previewSettings': previewSettings(); break;
+    case 'saveKey': window.LocalServer.setKey($('#ps-key').value.trim()); closeModal(); toast('Saved', 'ok'); loadBoot(); break;
+    case 'resetDemo': if (confirm('Reset all demo data and emails?')) { window.LocalServer.reset(); store.del('ajaza_token'); S.token = null; S.chat = []; closeModal(); showLogin(); } break;
+  }
+});
+document.addEventListener('input', function (e) {
+  if (e.target.getAttribute && e.target.getAttribute('data-theme')) { var tk = e.target.getAttribute('data-theme'), tt = {}; Object.keys(S.theme).forEach(function (x) { tt[x] = S.theme[x]; }); tt[tk] = e.target.value; applyTheme(tt); var box = e.target.parentNode; box.style.background = e.target.value; return; }
+  var f = e.target.getAttribute && e.target.getAttribute('data-filter'); if (!f) return;
+  var p = f.split('.'); S.f[p[0]][p[1]] = e.target.value;
+  ({ mine: renderMineList, hist: renderHistList, rep: renderRepList })[p[0]]();
+});
+document.addEventListener('change', function (e) {
+  if (e.target.getAttribute && e.target.getAttribute('data-theme')) { setTheme(e.target.getAttribute('data-theme'), e.target.value); return; }
+  if (e.target.id === 'cal-dept') { S.calDept = e.target.value; renderTab(); }
+});
+document.addEventListener('submit', function (e) {
+  if (e.target.id === 'chat-form') { e.preventDefault(); var q = $('#chat-q'); ask(q.value); }
+});
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+
+function submitForm() {
+  var btn = $('#f-submit'); if (!btn || btn.disabled) return;
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Submitting and notifying your manager…';
+  api('submit', S.form).then(function (r) {
+    if (!r.ok) {
+      btn.disabled = false; btn.textContent = 'Submit request';
+      if (r.check) { S.check = r.check; renderCheck(); }
+      return toast(r.error, 'err');
+    }
+    S.success = r.data; S.form = { type: S.form.type, start: '', end: '', reason: '', doc: '' }; S.check = null;
+    loadBoot().then(function () { S.tab = 'new'; render(); });
+  });
+}
+</script>
+</body>
+</html>
